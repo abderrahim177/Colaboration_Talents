@@ -1,0 +1,66 @@
+@import "tailwindcss";
+
+@import "@fontsource/poppins/400.css";
+@import "@fontsource/poppins/500.css";
+@import "@fontsource/poppins/600.css";
+@import "@fontsource/poppins/700.css";
+
+:root {
+  font-family: "Poppins", sans-serif;
+  color: #18181b;
+  background: #ffffff;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  font-family: "Poppins", sans-serif;
+  background: #fff;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+::selection {
+  background: #d9ff72;
+  color: #18181b;
+}
+
+/* Visual identity inspired by the reference */
+
+.dot-pattern {
+  background-image: radial-gradient(#d4d4d8 0.8px, transparent 0.8px);
+  background-size: 8px 8px;
+}
+
+.lime-accent {
+  background: #d9ff72;
+}
+
+.container-main {
+  width: 100%;
+  max-width: 1280px;
+  margin-inline: auto;
+  padding-inline: 24px;
+}
+
+@media (max-width: 640px) {
+  .container-main {
+    padding-inline: 16px;
+  }
+}
