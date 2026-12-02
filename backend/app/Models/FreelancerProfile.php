@@ -13,11 +13,11 @@ class FreelancerProfile extends Model
         'Portfolio',
         'description',
         'Skills',
+        'services',
         'Experience_level',
         'Hourly_rate',
         'Availability',
     ];
-
     public function user(){
         return $this->belongsTo(User::class);
     } 

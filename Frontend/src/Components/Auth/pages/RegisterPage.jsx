@@ -1,28 +1,62 @@
+
 import Header from "../../layouts/Header";
 import Footer from "../../layouts/Footer";
 import RegisterForm from "../register";
 import axios from "axios";
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 export default function RegisterPage() {
-  const [Loading , seLoading] = useState(null)
-  const [error , setError] = useState(false)
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState([]);
+  const navigate = useNavigate();
 
-  const handleRegister = async(data) => {
-    console.log(data);
-    // try {
-    //     const token = localStorage.getItem('token')
-    //     const response = await axios.post('/register' , data , 
-    //         {
-    //         headers : {
-    //             Authorization : `Bearer ${token}`,
-    //             Accept : 'application/json',
-    //             'Content-Type' : 'application/json'
-    //         }});
-    // } catch (error) {
-    //     console.log(error);
-        
-    // }
+  const handleRegister = async (data) => {
+    console.log("Register data:", data);
+    setError('')
+    setLoading(true);
+    try {
+      console.log("Sending request to Laravel...");
+
+      const response = await axios.post(
+        "http://127.0.0.1:8000/api/Register",
+        data,
+        {
+          headers: {
+            Accept: "application/json",
+            "Content-Type": "application/json",
+          },
+        }
+      );
+
+      console.log("Laravel response:", response.data);
+
+      if (response.data.access_token) {
+        localStorage.setItem("token", response.data.access_token);
+        navigate("/");
+      }
+
+    } catch (err) {
+      console.error("Register Error:", err);
+
+      console.log("Status:", err.response?.status);
+      console.log("Response:", err.response?.data);
+
+      if (err.response?.data?.errors) {
+        const validationErrors = Object.values(
+          err.response.data.errors
+        ).flat();
+
+        setError(validationErrors);
+      } else {
+        setError([
+          err.response?.data?.message || "Une erreur est survenue."
+        ]);
+      }
+
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
