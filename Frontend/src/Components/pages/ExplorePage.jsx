@@ -10,6 +10,7 @@ import FreelancerGrid from "../explore/FreelancerGrid";
 import { freelancers } from "../data/freelancers";
 
 const categories = [
+  "All",
   "Design",
   "Programming",
   "Video & Animation",
@@ -18,17 +19,21 @@ const categories = [
 ];
 
 export default function ExplorePage() {
-  const [activeCategory, setActiveCategory] = useState("Design");
+  const [activeCategory, setActiveCategory] = useState("All");
 
   const filteredFreelancers = freelancers.filter((freelancer) => {
-    return freelancer.category === activeCategory;
+    if (activeCategory === "All") {
+      return true;
+    }
+
+    return freelancer.category?.trim() === activeCategory;
   });
 
   return (
     <div className="flex min-h-screen flex-col bg-white">
       <Header />
 
-      <main className="mx-auto w-full max-w-[1200px] flex-1 px-5 pt-[100px] pb-14">
+      <main className="mx-auto w-full max-w-[1060px] flex-1 px-5 pt-[100px] pb-14">
         <ExploreTitle />
 
         <CategoryNavigation

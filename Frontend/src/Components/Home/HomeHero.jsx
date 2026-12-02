@@ -19,6 +19,11 @@ export default function HomeHero() {
         }}
       />
 
+      {/* NEW Morocco map background */}
+      <div className="pointer-events-none absolute inset-0 z-0 opacity-[0.18]">
+        <MoroccoVisual />
+      </div>
+
       {/* Hero Content */}
       <div className="relative z-10 mx-auto max-w-[760px] text-center">
 
@@ -50,7 +55,7 @@ export default function HomeHero() {
         </p>
 
         <Link
-          to="/explore"
+          to="/freelancers"
           className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#d9ff70] px-5 py-3 text-[12px] font-medium text-zinc-900 shadow-sm transition hover:bg-[#ccf45f] hover:shadow-md"
         >
           Explore talents
@@ -58,7 +63,7 @@ export default function HomeHero() {
         </Link>
       </div>
 
-      {/* Morocco visual */}
+      {/* Morocco visual - OLD ONE, KEEP IT */}
       <div className="relative mt-12 w-full max-w-[920px] flex-1">
         <MoroccoVisual />
 

@@ -1,0 +1,375 @@
+import { useState } from "react";
+import {
+  UserRound,
+  BriefcaseBusiness,
+  MapPin,
+  Plus,
+  X,
+  Globe,
+  DollarSign,
+  Sparkles,
+  Save,
+} from "lucide-react";
+import Header from "../layouts/Header";
+export default function AddFreelancerProfile() {
+  const [skills, setSkills] = useState([]);
+  const [skillInput, setSkillInput] = useState("");
+
+  const [formData, setFormData] = useState({
+    fullName: "",
+    title: "",
+    location: "",
+    bio: "",
+    experience: "",
+    hourlyRate: "",
+    portfolio: "",
+  });
+
+  const handleChange = (e) => {
+    setFormData({
+      ...formData,
+      [e.target.name]: e.target.value,
+    });
+  };
+
+  const addSkill = () => {
+    const skill = skillInput.trim();
+
+    if (
+      skill &&
+      !skills.some((s) => s.toLowerCase() === skill.toLowerCase())
+    ) {
+      setSkills([...skills, skill]);
+    }
+
+    setSkillInput("");
+  };
+
+  const removeSkill = (skillToRemove) => {
+    setSkills(skills.filter((skill) => skill !== skillToRemove));
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+
+    const profile = {
+      ...formData,
+      skills,
+    };
+
+    console.log(profile);
+  };
+
+  const inputStyle =
+    "flex h-9 w-full rounded-md border border-zinc-200 bg-white px-3 py-2 text-[13px] text-zinc-900 shadow-sm outline-none transition placeholder:text-zinc-400 focus:border-zinc-400 focus:ring-[3px] focus:ring-zinc-100";
+
+  const labelStyle =
+    "mb-2 block text-[12px] font-medium text-zinc-700";
+
+  return (
+    <div className="mx-auto mb-5 w-full max-w-5xl">
+        <Header/>
+      {/* Header */}
+      <div className="mt-20">
+        <h2 className="text-xl font-semibold tracking-tight text-zinc-900">
+          Create freelancer profile
+        </h2>
+
+        <p className="mt-1 text-[13px] text-zinc-500">
+          Add your professional information to help clients discover you.
+        </p>
+      </div>
+
+      {/* Form */}
+      <form
+        onSubmit={handleSubmit}
+        className="rounded-xl border border-zinc-200 bg-white shadow-sm"
+      >
+        <div className="space-y-5 p-5 sm:p-6">
+
+          {/* Personal Information */}
+          <div>
+            <div className="mb-4 flex items-center gap-2">
+              <UserRound size={15} className="text-zinc-500" />
+
+              <h3 className="text-[13px] font-semibold text-zinc-900">
+                Personal information
+              </h3>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+
+              {/* Full name */}
+              <div>
+                <label className={labelStyle}>
+                  Full name
+                  <span className="text-red-600">*</span>
+                </label>
+
+                <input
+                  name="fullName"
+                  value={formData.fullName}
+                  onChange={handleChange}
+                  placeholder="Enter your full name"
+                  className={inputStyle}
+                  required
+                />
+              </div>
+
+              {/* Professional title */}
+              <div>
+                <label className={labelStyle}>
+                  Professional title
+                  <span className="text-red-600">*</span>
+                </label>
+
+                <input
+                  name="title"
+                  value={formData.title}
+                  onChange={handleChange}
+                  placeholder="e.g. Full Stack Developer"
+                  className={inputStyle}
+                  required
+                />
+              </div>
+
+              {/* Location */}
+              <div>
+                <label className={labelStyle}>
+                  Location
+                </label>
+
+                <div className="relative">
+                  <MapPin
+                    size={15}
+                    className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400"
+                  />
+
+                  <input
+                    name="location"
+                    value={formData.location}
+                    onChange={handleChange}
+                    placeholder="e.g. Casablanca, Morocco"
+                    className={`${inputStyle} pl-9`}
+                  />
+                </div>
+              </div>
+
+              {/* Portfolio */}
+              <div>
+                <label className={labelStyle}>
+                  Portfolio website
+                </label>
+
+                <div className="relative">
+                  <Globe
+                    size={15}
+                    className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400"
+                  />
+
+                  <input
+                    type="url"
+                    name="portfolio"
+                    value={formData.portfolio}
+                    onChange={handleChange}
+                    placeholder="https://yourportfolio.com"
+                    className={`${inputStyle} pl-9`}
+                  />
+                </div>
+              </div>
+
+              {/* Bio */}
+              <div className="sm:col-span-2">
+                <label className={labelStyle}>
+                  About you
+                </label>
+
+                <textarea
+                  name="bio"
+                  value={formData.bio}
+                  onChange={handleChange}
+                  placeholder="Describe your experience, expertise and what you bring to a project..."
+                  rows={3}
+                  maxLength={500}
+                  className="w-full resize-none rounded-md border border-zinc-200 bg-white px-3 py-2 text-[13px] text-zinc-900 shadow-sm outline-none transition placeholder:text-zinc-400 focus:border-zinc-400 focus:ring-[3px] focus:ring-zinc-100"
+                />
+
+                <p className="mt-1 text-right text-[11px] text-zinc-400">
+                  {formData.bio.length}/500
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="border-t border-zinc-100" />
+
+          {/* Skills */}
+          <div>
+            <div className="mb-4 flex items-center gap-2">
+              <Sparkles size={15} className="text-zinc-500" />
+
+              <h3 className="text-[13px] font-semibold text-zinc-900">
+                Skills & expertise
+              </h3>
+            </div>
+
+            <label className={labelStyle}>
+              Skills
+              <span className="text-red-600">*</span>
+            </label>
+
+            <div className="flex gap-2">
+              <input
+                value={skillInput}
+                onChange={(e) => setSkillInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    addSkill();
+                  }
+                }}
+                placeholder="e.g. React, Laravel, UI/UX..."
+                className={inputStyle}
+              />
+
+              <button
+                type="button"
+                onClick={addSkill}
+                className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-md border border-zinc-200 bg-white px-3 text-[12px] font-medium text-zinc-700 shadow-sm transition hover:bg-zinc-50"
+              >
+                <Plus size={14} />
+                Add
+              </button>
+            </div>
+
+            <p className="mt-2 text-[11px] text-zinc-400">
+              Press Enter or click Add to add a skill.
+            </p>
+
+            {/* Skills tags */}
+            {skills.length > 0 && (
+              <div className="mt-3 flex flex-wrap gap-2">
+                {skills.map((skill) => (
+                  <span
+                    key={skill}
+                    className="inline-flex items-center gap-1.5 rounded-md border border-zinc-200 bg-zinc-50 px-2.5 py-1 text-[12px] font-medium text-zinc-700"
+                  >
+                    {skill}
+
+                    <button
+                      type="button"
+                      onClick={() => removeSkill(skill)}
+                      className="text-zinc-400 transition hover:text-red-500"
+                    >
+                      <X size={13} />
+                    </button>
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="border-t border-zinc-100" />
+
+          {/* Professional Details */}
+          <div>
+            <div className="mb-4 flex items-center gap-2">
+              <BriefcaseBusiness size={15} className="text-zinc-500" />
+
+              <h3 className="text-[13px] font-semibold text-zinc-900">
+                Professional details
+              </h3>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+
+              {/* Experience */}
+              <div>
+                <label className={labelStyle}>
+                  Experience level
+                  <span className="text-red-600">*</span>
+                </label>
+
+                <select
+                  name="experience"
+                  value={formData.experience}
+                  onChange={handleChange}
+                  className={inputStyle}
+                  required
+                >
+                  <option value="">Select experience</option>
+                  <option value="Beginner">Beginner</option>
+                  <option value="Intermediate">Intermediate</option>
+                  <option value="Experienced">Experienced</option>
+                  <option value="Expert">Expert</option>
+                </select>
+              </div>
+
+              {/* Hourly rate */}
+              <div>
+                <label className={labelStyle}>
+                  Hourly rate (USD)
+                  <span className="text-red-600">*</span>
+                </label>
+
+                <div className="relative">
+                  <DollarSign
+                    size={15}
+                    className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400"
+                  />
+
+                  <input
+                    type="number"
+                    min="0"
+                    name="hourlyRate"
+                    value={formData.hourlyRate}
+                    onChange={handleChange}
+                    placeholder="25"
+                    className={`${inputStyle} pl-9`}
+                  />
+                </div>
+              </div>
+
+              {/* Portfolio info */}
+              <div>
+                <label className={labelStyle}>
+                  Availability
+                  <span className="text-red-600">*</span>
+                </label>
+
+                <select
+                  name="availability"
+                  className={inputStyle}
+                  defaultValue=""
+                >
+                  <option value="" disabled>
+                    Select availability
+                  </option>
+                  <option value="available">Available for work</option>
+                  <option value="busy">Busy</option>
+                  <option value="part-time">Part-time</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Footer */}
+        <div className="flex flex-col-reverse gap-3 border-t border-zinc-100 bg-zinc-50/70 p-4 sm:flex-row sm:items-center sm:justify-between">
+
+          <p className="text-[11px] text-zinc-400">
+            Your profile will help clients find your skills.
+          </p>
+
+          <button
+            type="submit"
+            className="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-green-400 px-4 text-[25px] font-bold text-white shadow-sm transition"
+          >
+            <Save size={20} />
+            Save profile
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}

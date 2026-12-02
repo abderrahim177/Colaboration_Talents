@@ -14,7 +14,7 @@ export const freelancers = [
       "Creating user-centered interfaces and modern digital experiences for startups.",
     skills: ["Figma", "UI Design", "Prototyping"],
     location: "Casablanca",
-    avatarColor: "bg-violet-100 text-violet-700",
+    avatarColor: "bg-green-200 text-[#a3c94a]",
   },
 
   {
@@ -52,4 +52,5 @@ export const freelancers = [
     location: "Rabat",
     avatarColor: "bg-emerald-100 text-emerald-700",
   },
+  
 ];

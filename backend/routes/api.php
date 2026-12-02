@@ -1,8 +1,14 @@
 <?php
 
+use App\Http\Middleware\RoleMiddleware;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/user', function (Request $request) {
-    return $request->user();
-})->middleware('auth:sanctum');
+Route::middleware('auth:sanctum')->group(function () {
+
+    Route::middleware('freelancer')->group(function () {
+        // Route::post('/services', [ServiceController::class, 'store']);
+        // Route::put('/freelancer/profile', [FreelancerProfileController::class, 'update']);
+    });
+
+});

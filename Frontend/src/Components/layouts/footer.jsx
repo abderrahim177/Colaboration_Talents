@@ -2,8 +2,8 @@ import { Link } from "react-router-dom";
 
 export default function Footer() {
   return (
-    <footer className="border-t border-zinc-100 bg-white">
-      <div className="container-main flex flex-col gap-4 py-6 sm:flex-row sm:items-center sm:justify-between">
+    <footer className="border-t border-zinc-100 mx-auto rounded-2xl bg-white">
+      <div className="mx-auto flex h-[68px] items-center justify-between px-5">
         <Link to="/" className="text-xs font-semibold text-zinc-900">
           CoLab
         </Link>

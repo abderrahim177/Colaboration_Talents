@@ -1,6 +1,14 @@
 import { MapPin, ArrowUpRight, Star } from "lucide-react";
-
+import { useNavigate} from 'react-router-dom';
 export default function FreelancerCard({ freelancer }) {
+
+  const navigate = useNavigate();
+
+  const handleViewProfile = () => {
+    navigate(`/freelancers/${freelancer.id}`, {
+      state: { freelancerData: freelancer },
+  });
+};
   return (
     <article className="group flex h-full flex-col rounded-2xl border border-zinc-200/90 bg-white p-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-zinc-300 hover:shadow-[0_8px_24px_rgba(0,0,0,0.05)]">
 
@@ -81,7 +89,9 @@ export default function FreelancerCard({ freelancer }) {
           <span>{freelancer.location}</span>
         </div>
 
-        <button className="flex items-center gap-1 text-[11px] font-medium text-zinc-900 transition hover:text-zinc-500">
+        <button
+          onClick={handleViewProfile}
+          className="flex items-center gap-1 bg-[#ccf45f] px-2 py-1 rounded-2xl text-[10px] font-bold text-black transition">
           View profile
           <ArrowUpRight
             size={13}
