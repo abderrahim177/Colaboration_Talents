@@ -12,12 +12,9 @@ export default function RegisterPage() {
   const navigate = useNavigate();
 
   const handleRegister = async (data) => {
-    console.log("Register data:", data);
     setError('')
     setLoading(true);
     try {
-      console.log("Sending request to Laravel...");
-
       const response = await axios.post(
         "http://127.0.0.1:8000/api/Register",
         data,
@@ -28,32 +25,24 @@ export default function RegisterPage() {
           },
         }
       );
-
-      console.log("Laravel response:", response.data);
-
       if (response.data.access_token) {
         localStorage.setItem("token", response.data.access_token);
         navigate("/");
       }
-
     } catch (err) {
       console.error("Register Error:", err);
-
       console.log("Status:", err.response?.status);
       console.log("Response:", err.response?.data);
-
       if (err.response?.data?.errors) {
         const validationErrors = Object.values(
           err.response.data.errors
         ).flat();
-
         setError(validationErrors);
       } else {
         setError([
           err.response?.data?.message || "Une erreur est survenue."
         ]);
       }
-
     } finally {
       setLoading(false);
     }
@@ -65,6 +54,8 @@ export default function RegisterPage() {
 
       <main className="flex flex-1 items-center justify-center px-5 pt-24 pb-12">
         <RegisterForm
+          loading = {loading}
+          error = {error}
           onSubmit={handleRegister}
           onGoogle={() => console.log("Google register")}
           onGithub={() => console.log("Github register")}

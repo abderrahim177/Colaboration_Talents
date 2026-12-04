@@ -6,7 +6,35 @@ import {
   Send,
 } from "lucide-react";
 
+import { me } from "../services/authService";
+import { useEffect, useState } from "react";
 export default function ProfileHero({ freelancer }) {
+   const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
+   useEffect(() => {
+    const getUser = async () => {
+      const token = localStorage.getItem("token");
+
+      if (!token) {
+        setUser(null);
+        setLoading(false);
+        return;
+      }
+      try {
+        const userData = await me();
+        setUser(userData);
+        
+      } catch (error) {
+        console.error("Get User Error:", error.response?.data || error.message);
+        setUser(null);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    getUser();
+  }, []);
+  const curentuser = user?.id === Number(freelancer.user_id)
   return (
     <section className="relative shadow-sm shadow-gary-800 overflow-hidden rounded-2xl border border-violet-100">
 
@@ -55,19 +83,19 @@ export default function ProfileHero({ freelancer }) {
                 />
 
                 <span className="font-semibold text-zinc-800">
-                  {freelancer.rating}
+                  {freelancer.rating }
                 </span>
 
                 <span>
-                  ({freelancer.reviews} reviews)
-                </span>
+                  ({freelancer.reviews || '20'} reviews)
+                </span> 
               </div>
 
               <span className="hidden text-zinc-300 sm:block">|</span>
 
               <div className="flex items-center gap-1">
                 <MapPin size={13} className="text-blue-500" />
-                {freelancer.location}
+                {freelancer.location || 'Morocco'}
               </div>
 
               <span className="hidden text-zinc-300 sm:block">|</span>
@@ -91,13 +119,14 @@ export default function ProfileHero({ freelancer }) {
         </div>
 
         {/* Contact */}
-        <button
+        {curentuser && (
+           <button
           className="flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#a3c94a] px-5 py-2.5 text-sm font-medium text-white shadow-sm shadow-violet-200 transition"
         >
           <Send size={15} />
           Update profile
         </button>
-
+        )}
       </div>
     </section>
   );

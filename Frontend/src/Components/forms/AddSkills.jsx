@@ -11,19 +11,25 @@ import {
   Save,
 } from "lucide-react";
 import Header from "../layouts/Header";
+import axios from "axios";
 export default function AddFreelancerProfile() {
   const [skills, setSkills] = useState([]);
   const [skillInput, setSkillInput] = useState("");
-
-  const [formData, setFormData] = useState({
-    fullName: "",
+  const [services, setServices] = useState([]);
+  const [servicesInput, setServicesInput] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+  const initialFormData = {
     title: "",
     location: "",
     bio: "",
     experience: "",
     hourlyRate: "",
     portfolio: "",
-  });
+    availability: "",
+    category : ""
+  };
+  const [formData, setFormData] = useState(initialFormData);
 
   const handleChange = (e) => {
     setFormData({
@@ -34,14 +40,9 @@ export default function AddFreelancerProfile() {
 
   const addSkill = () => {
     const skill = skillInput.trim();
-
-    if (
-      skill &&
-      !skills.some((s) => s.toLowerCase() === skill.toLowerCase())
-    ) {
+    if (skill && !skills.some((s) => s.toLowerCase() === skill.toLowerCase())) {
       setSkills([...skills, skill]);
     }
-
     setSkillInput("");
   };
 
@@ -49,26 +50,70 @@ export default function AddFreelancerProfile() {
     setSkills(skills.filter((skill) => skill !== skillToRemove));
   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
+  const addService = () => {
+    const service = servicesInput.trim();
+    if (
+      services &&
+      !services.some((s) => s.toLowerCase() === services.toLowerCase())
+    ) {
+      setServices([...services, service]);
+    }
+    setServicesInput("");
+  };
 
+  const removeService = (serviceToRemove) => {
+    setServices(services.filter((service) => service !== serviceToRemove));
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setLoading(true);
     const profile = {
       ...formData,
       skills,
+      services
     };
+    try {
+      const token = localStorage.getItem("token");
+      const response = await axios.post(
+        "http://127.0.0.1:8000/api/Add_profile",
+        profile,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            Accept: "application/json",
+            "Content-Type": "application/json",
+          },
+        },
+      );
+      setFormData(initialFormData);
+      setSkills([]);
+      setSkillInput("");
+    } catch (err) {
+      console.error("Register Error:", err);
 
-    console.log(profile);
+      if (err.response?.status === 422) {
+        setError(Object.values(err.response.data.errors).flat());
+      } else if (err.response?.status === 500) {
+        setError(["Something went wrong. Please try again later."]);
+      } else {
+        setError([
+          err.response?.data?.message || "An unexpected error occurred.",
+        ]);
+      }
+    } finally {
+      setLoading(false);
+    }
   };
 
   const inputStyle =
     "flex h-9 w-full rounded-md border border-zinc-200 bg-white px-3 py-2 text-[13px] text-zinc-900 shadow-sm outline-none transition placeholder:text-zinc-400 focus:border-zinc-400 focus:ring-[3px] focus:ring-zinc-100";
 
-  const labelStyle =
-    "mb-2 block text-[12px] font-medium text-zinc-700";
+  const labelStyle = "mb-2 block text-[12px] font-medium text-zinc-700";
 
   return (
     <div className="mx-auto mb-5 w-full max-w-5xl">
-        <Header/>
+      <Header />
       {/* Header */}
       <div className="mt-20">
         <h2 className="text-xl font-semibold tracking-tight text-zinc-900">
@@ -86,6 +131,19 @@ export default function AddFreelancerProfile() {
         className="rounded-xl border border-zinc-200 bg-white shadow-sm"
       >
         <div className="space-y-5 p-5 sm:p-6">
+          {error && (
+            <div className="bg-red-50 py-2 px-3 rounded-md">
+              <p className="text-red-700 text-sm">
+                {Array.isArray(error)
+                  ? error.map((message, index) => (
+                      <span key={index} className="block">
+                        {message}
+                      </span>
+                    ))
+                  : error}
+              </p>
+            </div>
+          )}
 
           {/* Personal Information */}
           <div>
@@ -98,24 +156,6 @@ export default function AddFreelancerProfile() {
             </div>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-
-              {/* Full name */}
-              <div>
-                <label className={labelStyle}>
-                  Full name
-                  <span className="text-red-600">*</span>
-                </label>
-
-                <input
-                  name="fullName"
-                  value={formData.fullName}
-                  onChange={handleChange}
-                  placeholder="Enter your full name"
-                  className={inputStyle}
-                  required
-                />
-              </div>
-
               {/* Professional title */}
               <div>
                 <label className={labelStyle}>
@@ -135,9 +175,7 @@ export default function AddFreelancerProfile() {
 
               {/* Location */}
               <div>
-                <label className={labelStyle}>
-                  Location
-                </label>
+                <label className={labelStyle}>Location</label>
 
                 <div className="relative">
                   <MapPin
@@ -157,9 +195,7 @@ export default function AddFreelancerProfile() {
 
               {/* Portfolio */}
               <div>
-                <label className={labelStyle}>
-                  Portfolio website
-                </label>
+                <label className={labelStyle}>Portfolio website</label>
 
                 <div className="relative">
                   <Globe
@@ -180,9 +216,7 @@ export default function AddFreelancerProfile() {
 
               {/* Bio */}
               <div className="sm:col-span-2">
-                <label className={labelStyle}>
-                  About you
-                </label>
+                <label className={labelStyle}>About you</label>
 
                 <textarea
                   name="bio"
@@ -213,62 +247,118 @@ export default function AddFreelancerProfile() {
               </h3>
             </div>
 
-            <label className={labelStyle}>
-              Skills
-              <span className="text-red-600">*</span>
-            </label>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 w-full">
+              {/* Skills */}
+              <div className="min-w-0">
+                <label className={labelStyle}>
+                  Skills <span className="text-red-600">*</span>
+                </label>
 
-            <div className="flex gap-2">
-              <input
-                value={skillInput}
-                onChange={(e) => setSkillInput(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    e.preventDefault();
-                    addSkill();
-                  }
-                }}
-                placeholder="e.g. React, Laravel, UI/UX..."
-                className={inputStyle}
-              />
+                <div className="mt-2 flex gap-2">
+                  <input
+                    value={skillInput}
+                    onChange={(e) => setSkillInput(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        addSkill();
+                      }
+                    }}
+                    placeholder="e.g. React, Laravel..."
+                    className={`${inputStyle} min-w-0 flex-1`}
+                  />
 
-              <button
-                type="button"
-                onClick={addSkill}
-                className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-md border border-zinc-200 bg-white px-3 text-[12px] font-medium text-zinc-700 shadow-sm transition hover:bg-zinc-50"
-              >
-                <Plus size={14} />
-                Add
-              </button>
-            </div>
-
-            <p className="mt-2 text-[11px] text-zinc-400">
-              Press Enter or click Add to add a skill.
-            </p>
-
-            {/* Skills tags */}
-            {skills.length > 0 && (
-              <div className="mt-3 flex flex-wrap gap-2">
-                {skills.map((skill) => (
-                  <span
-                    key={skill}
-                    className="inline-flex items-center gap-1.5 rounded-md border border-zinc-200 bg-zinc-50 px-2.5 py-1 text-[12px] font-medium text-zinc-700"
+                  <button
+                    type="button"
+                    onClick={addSkill}
+                    className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-md border border-zinc-200 bg-white px-3 text-[12px] font-medium text-zinc-700 shadow-sm transition hover:bg-zinc-50"
                   >
-                    {skill}
+                    <Plus size={14} />
+                    Add
+                  </button>
+                </div>
 
-                    <button
-                      type="button"
-                      onClick={() => removeSkill(skill)}
-                      className="text-zinc-400 transition hover:text-red-500"
-                    >
-                      <X size={13} />
-                    </button>
-                  </span>
-                ))}
+                <p className="mt-2 text-[11px] text-zinc-400">
+                  Press Enter or click Add to add a skill.
+                </p>
+
+                {skills.length > 0 && (
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {skills.map((skill) => (
+                      <span
+                        key={skill}
+                        className="inline-flex items-center gap-1.5 rounded-md border border-zinc-200 bg-zinc-50 px-2.5 py-1 text-[12px] font-medium text-zinc-700"
+                      >
+                        {skill}
+                        <button
+                          type="button"
+                          onClick={() => removeSkill(skill)}
+                          className="text-zinc-400 transition hover:text-red-500"
+                        >
+                          <X size={13} />
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                )}
               </div>
-            )}
-          </div>
 
+              {/* Services */}
+              <div className="min-w-0">
+                <label className={labelStyle}>
+                  Services <span className="text-red-600">*</span>
+                </label>
+
+                <div className="mt-2 flex gap-2">
+                  <input
+                    value={servicesInput}
+                    onChange={(e) => setServicesInput(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        addService();
+                      }
+                    }}
+                    placeholder="e.g. Web Development..."
+                    className={`${inputStyle} min-w-0 flex-1`}
+                  />
+
+                  <button
+                    type="button"
+                    onClick={addService}
+                    className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-md border border-zinc-200 bg-white px-3 text-[12px] font-medium text-zinc-700 shadow-sm transition hover:bg-zinc-50"
+                  >
+                    <Plus size={14} />
+                    Add
+                  </button>
+                </div>
+
+                <p className="mt-2 text-[11px] text-zinc-400">
+                  Press Enter or click Add to add a service.
+                </p>
+
+                {services.length > 0 && (
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {services.map((service) => (
+                      <span
+                        key={service}
+                        className="inline-flex items-center gap-1.5 rounded-md border border-zinc-200 bg-zinc-50 px-2.5 py-1 text-[12px] font-medium text-zinc-700"
+                      >
+                        {service}
+                        <button
+                          type="button"
+                          onClick={() => removeService(service)}
+                          className="text-zinc-400 transition hover:text-red-500"
+                        >
+                          <X size={13} />
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
           <div className="border-t border-zinc-100" />
 
           {/* Professional Details */}
@@ -282,7 +372,6 @@ export default function AddFreelancerProfile() {
             </div>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-
               {/* Experience */}
               <div>
                 <label className={labelStyle}>
@@ -339,8 +428,10 @@ export default function AddFreelancerProfile() {
 
                 <select
                   name="availability"
+                  value={formData.availability}
+                  onChange={handleChange}
                   className={inputStyle}
-                  defaultValue=""
+                  defaultValue="Available for work"
                 >
                   <option value="" disabled>
                     Select availability
@@ -350,23 +441,75 @@ export default function AddFreelancerProfile() {
                   <option value="part-time">Part-time</option>
                 </select>
               </div>
+              {/* category */}
+              <div>
+                <label className={labelStyle}>
+                  Category
+                  <span className="text-red-600">*</span>
+                </label>
+
+                <select
+                  name="category"
+                  value={formData.category}
+                  onChange={handleChange}
+                  className={inputStyle}
+                  defaultValue="Available for work"
+                >
+                  <option value="" disabled>
+                    Select category
+                  </option>
+                  <option value="Design">Design</option>
+                  <option value="Programming">Programming</option>
+                  <option value="Video & Animation">Video & Animation</option>
+                  <option value="Marketing">Marketing</option>
+                  <option value="Copywriting">Copywriting</option>
+                </select>
+              </div>
             </div>
           </div>
         </div>
 
         {/* Footer */}
         <div className="flex flex-col-reverse gap-3 border-t border-zinc-100 bg-zinc-50/70 p-4 sm:flex-row sm:items-center sm:justify-between">
-
           <p className="text-[11px] text-zinc-400">
             Your profile will help clients find your skills.
           </p>
-
           <button
             type="submit"
-            className="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-green-400 px-4 text-[25px] font-bold text-white shadow-sm transition"
+            disabled={loading}
+            className={`inline-flex h-9 items-center justify-center gap-2 rounded-md bg-green-400 px-4 text-[25px] font-bold text-white shadow-sm transition ${
+              loading
+                ? "bg-emerald-950/80 text-white/80 cursor-not-allowed shadow-none"
+                : "bg-emerald-800 hover:bg-emerald-900 active:scale-[0.99] text-white shadow-emerald-900/10"
+            }`}
           >
-            <Save size={20} />
-            Save profile
+            {loading ? (
+              <>
+                <svg
+                  className="animate-spin -ml-1 mr-2 h-4 w-4 text-white"
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                >
+                  <circle
+                    className="opacity-25"
+                    cx="12"
+                    cy="12"
+                    r="10"
+                    stroke="currentColor"
+                    strokeWidth="4"
+                  ></circle>
+                  <path
+                    className="opacity-75"
+                    fill="currentColor"
+                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                  ></path>
+                </svg>
+                <span>Save profile en cours ...</span>
+              </>
+            ) : (
+              "Save profile"
+            )}
           </button>
         </div>
       </form>

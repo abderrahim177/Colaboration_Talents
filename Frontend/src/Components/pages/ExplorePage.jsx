@@ -1,13 +1,13 @@
-import { useState } from "react";
-
+import { useState, useEffect } from "react";
 import Header from "../layouts/Header";
 import Footer from "../layouts/Footer";
-
+import { me } from "../services/authService";
 import ExploreTitle from "../explore/ExploreTitle";
 import CategoryNavigation from "../explore/CategoryNavigation";
 import FreelancerGrid from "../explore/FreelancerGrid";
-
-import { freelancers } from "../data/freelancers";
+import CategoryNavigationSkeleton from "../Skiliton/navigationSkiliton";
+// import { freelancers } from "../data/freelancers";
+import axios from "axios";
 
 const categories = [
   "All",
@@ -20,6 +20,57 @@ const categories = [
 
 export default function ExplorePage() {
   const [activeCategory, setActiveCategory] = useState("All");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+  const [freelancers, setFreelancers] = useState([]);
+  const [currentUser, setCurrentUser] = useState(null);
+  const handelFetchFreelancers = async () => {
+    setLoading(true);
+    try {
+      const token = localStorage.getItem("token");
+      const response = await axios.get(
+        "http://127.0.0.1:8000/api/getFreelancers",
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            Accept: "application/json",
+            "Content-Type": "application/json",
+          },
+        },
+      );
+      const result = response.data;
+
+      console.log("Freelancers from API:", result);
+
+      setFreelancers(Array.isArray(result) ? result : []);
+    } catch (err) {
+      console.error("Register Error:", err);
+      if (err.response?.status === 422) {
+        setError(Object.values(err.response.data.errors).flat());
+      } else if (err.response?.status === 500) {
+        setError(["Something went wrong. Please try again later."]);
+      } else {
+        setError([
+          err.response?.data?.message || "An unexpected error occurred.",
+        ]);
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+  // fetching the curent user authenticated
+  const fetchCurrentUser = async () => {
+  try {
+    const user = await me();
+    setCurrentUser(user);
+  } catch (error) {
+    console.error("Failed to fetch current user:", error);
+  }
+};
+  useEffect(() => {
+    fetchCurrentUser();
+    handelFetchFreelancers();
+  }, []);
 
   const filteredFreelancers = freelancers.filter((freelancer) => {
     if (activeCategory === "All") {
@@ -35,12 +86,15 @@ export default function ExplorePage() {
 
       <main className="mx-auto w-full max-w-[1060px] flex-1 px-5 pt-[100px] pb-14">
         <ExploreTitle />
-
-        <CategoryNavigation
-          categories={categories}
-          activeCategory={activeCategory}
-          onCategoryChange={setActiveCategory}
-        />
+        {loading ? (
+          <CategoryNavigationSkeleton />
+        ) : (
+          <CategoryNavigation
+            categories={categories}
+            activeCategory={activeCategory}
+            onCategoryChange={setActiveCategory}
+          />
+        )}
 
         {/* Results toolbar */}
         <div className="mb-4 flex items-center justify-between">
@@ -56,7 +110,7 @@ export default function ExplorePage() {
           </button>
         </div>
 
-        <FreelancerGrid freelancers={filteredFreelancers} />
+        <FreelancerGrid loading={loading} currentUser={currentUser} freelancers={filteredFreelancers} />
       </main>
 
       <Footer />

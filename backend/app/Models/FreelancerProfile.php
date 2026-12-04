@@ -1,5 +1,4 @@
 <?php
-
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
@@ -9,14 +8,21 @@ class FreelancerProfile extends Model
     protected $fillable = [
         'user_id',
         'name',
-        'Professional_title',
-        'Portfolio',
+        'professional_title',
+        'portfolio',
         'description',
-        'Skills',
+        'skills',
         'services',
-        'Experience_level',
-        'Hourly_rate',
-        'Availability',
+        'experience_level',
+        'hourly_rate',
+        'availability',
+        'category',
+    ];
+
+    protected $casts = [
+        'skills' => 'array',
+        'services' => 'array',
+        'hourly_rate' => 'decimal:2',
     ];
     public function user(){
         return $this->belongsTo(User::class);

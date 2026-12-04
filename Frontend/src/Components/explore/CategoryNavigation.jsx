@@ -2,9 +2,9 @@ export default function CategoryNavigation({
   categories,
   activeCategory,
   onCategoryChange,
-}) {
+ }) {
   return (
-    <div className="mb-6 flex items-center gap-1.5 overflow-x-auto border-b border-zinc-200 pb-3 scrollbar-hide">
+    <div className=" mb-6 flex items-center gap-1.5 overflow-x-auto border-b border-zinc-200 pb-3 scrollbar-hide">
       {categories.map((category) => {
         const active = activeCategory === category;
 

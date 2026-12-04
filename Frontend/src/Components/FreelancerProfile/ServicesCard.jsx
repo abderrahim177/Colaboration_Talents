@@ -7,7 +7,7 @@ export default function ServicesCard({ freelancer }) {
         {
           title: freelancer.service,
           description: freelancer.description,
-          price: freelancer.price,
+          price: freelancer.hourly_rate,
           delivery: freelancer.delivery || "3–7 days",
         },
       ];
