@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import {
   UserRound,
@@ -8,17 +9,21 @@ import {
   Globe,
   DollarSign,
   Sparkles,
-  Save,
 } from "lucide-react";
 import Header from "../layouts/Header";
 import axios from "axios";
+import { freelancerSchema } from "../validation/freelancerSchema";
+
 export default function AddFreelancerProfile() {
   const [skills, setSkills] = useState([]);
   const [skillInput, setSkillInput] = useState("");
   const [services, setServices] = useState([]);
   const [servicesInput, setServicesInput] = useState("");
+
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [errors, setErrors] = useState({});
+
   const initialFormData = {
     title: "",
     location: "",
@@ -27,80 +32,140 @@ export default function AddFreelancerProfile() {
     hourlyRate: "",
     portfolio: "",
     availability: "",
-    category : ""
+    category: "",
   };
+
   const [formData, setFormData] = useState(initialFormData);
 
+  // Handle input changes
   const handleChange = (e) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value,
-    });
+    const { name, value } = e.target;
+
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+
+    setErrors((prev) => ({
+      ...prev,
+      [name]: undefined,
+    }));
+
+    setError(null);
   };
 
+  // Add skill
   const addSkill = () => {
     const skill = skillInput.trim();
-    if (skill && !skills.some((s) => s.toLowerCase() === skill.toLowerCase())) {
-      setSkills([...skills, skill]);
+
+    if (
+      skill &&
+      !skills.some((s) => s.toLowerCase() === skill.toLowerCase())
+    ) {
+      setSkills((prev) => [...prev, skill]);
     }
+
     setSkillInput("");
+    setErrors((prev) => ({ ...prev, skills: undefined }));
   };
 
+  // Remove skill
   const removeSkill = (skillToRemove) => {
-    setSkills(skills.filter((skill) => skill !== skillToRemove));
+    setSkills((prev) => prev.filter((skill) => skill !== skillToRemove));
   };
 
+  // Add service
   const addService = () => {
     const service = servicesInput.trim();
+
     if (
-      services &&
-      !services.some((s) => s.toLowerCase() === services.toLowerCase())
+      service &&
+      !services.some((s) => s.toLowerCase() === service.toLowerCase())
     ) {
-      setServices([...services, service]);
+      setServices((prev) => [...prev, service]);
     }
+
     setServicesInput("");
+    setErrors((prev) => ({ ...prev, services: undefined }));
   };
 
+  // Remove service
   const removeService = (serviceToRemove) => {
-    setServices(services.filter((service) => service !== serviceToRemove));
+    setServices((prev) =>
+      prev.filter((service) => service !== serviceToRemove)
+    );
   };
 
+  // Submit form
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setLoading(true);
+
     const profile = {
       ...formData,
       skills,
-      services
+      services,
     };
+
+    // Zod validation
+    const result = freelancerSchema.safeParse(profile);
+
+    if (!result.success) {
+      const validationErrors = result.error.flatten().fieldErrors;
+
+      setErrors(validationErrors);
+      setError(null);
+
+      return;
+    }
+
+    setErrors({});
+    setError(null);
+    setLoading(true);
+
     try {
       const token = localStorage.getItem("token");
+
       const response = await axios.post(
         "http://127.0.0.1:8000/api/Add_profile",
-        profile,
+        result.data,
         {
           headers: {
             Authorization: `Bearer ${token}`,
             Accept: "application/json",
             "Content-Type": "application/json",
           },
-        },
+        }
       );
+
+      console.log("Profile created:", response.data);
+
+      // Reset form
       setFormData(initialFormData);
       setSkills([]);
+      setServices([]);
       setSkillInput("");
+      setServicesInput("");
+      setErrors({});
+      setError(null);
+
     } catch (err) {
-      console.error("Register Error:", err);
+      console.error("Register Error:", err.response?.data || err);
 
       if (err.response?.status === 422) {
-        setError(Object.values(err.response.data.errors).flat());
+        setError(
+          Object.values(err.response.data.errors).flat()
+        );
       } else if (err.response?.status === 500) {
-        setError(["Something went wrong. Please try again later."]);
+        setError([
+          "Something went wrong. Please try again later.",
+        ]);
       } else {
         setError([
-          err.response?.data?.message || "An unexpected error occurred.",
+          err.response?.data?.message ||
+          "An unexpected error occurred.",
         ]);
       }
+
     } finally {
       setLoading(false);
     }
@@ -109,11 +174,24 @@ export default function AddFreelancerProfile() {
   const inputStyle =
     "flex h-9 w-full rounded-md border border-zinc-200 bg-white px-3 py-2 text-[13px] text-zinc-900 shadow-sm outline-none transition placeholder:text-zinc-400 focus:border-zinc-400 focus:ring-[3px] focus:ring-zinc-100";
 
-  const labelStyle = "mb-2 block text-[12px] font-medium text-zinc-700";
+  const labelStyle =
+    "mb-2 block text-[12px] font-medium text-zinc-700";
+
+  // Reusable error display
+  const FieldError = ({ name }) => {
+    if (!errors[name]?.length) return null;
+
+    return (
+      <p className="mt-1 text-xs text-red-500">
+        {errors[name][0]}
+      </p>
+    );
+  };
 
   return (
     <div className="mx-auto mb-5 w-full max-w-5xl">
       <Header />
+
       {/* Header */}
       <div className="mt-20">
         <h2 className="text-xl font-semibold tracking-tight text-zinc-900">
@@ -131,6 +209,8 @@ export default function AddFreelancerProfile() {
         className="rounded-xl border border-zinc-200 bg-white shadow-sm"
       >
         <div className="space-y-5 p-5 sm:p-6">
+
+          {/* Backend errors */}
           {error && (
             <div className="bg-red-50 py-2 px-3 rounded-md">
               <p className="text-red-700 text-sm">
@@ -156,6 +236,7 @@ export default function AddFreelancerProfile() {
             </div>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+
               {/* Professional title */}
               <div>
                 <label className={labelStyle}>
@@ -169,8 +250,9 @@ export default function AddFreelancerProfile() {
                   onChange={handleChange}
                   placeholder="e.g. Full Stack Developer"
                   className={inputStyle}
-                  required
                 />
+
+                <FieldError name="title" />
               </div>
 
               {/* Location */}
@@ -191,6 +273,8 @@ export default function AddFreelancerProfile() {
                     className={`${inputStyle} pl-9`}
                   />
                 </div>
+
+                <FieldError name="location" />
               </div>
 
               {/* Portfolio */}
@@ -212,6 +296,8 @@ export default function AddFreelancerProfile() {
                     className={`${inputStyle} pl-9`}
                   />
                 </div>
+
+                <FieldError name="portfolio" />
               </div>
 
               {/* Bio */}
@@ -231,6 +317,8 @@ export default function AddFreelancerProfile() {
                 <p className="mt-1 text-right text-[11px] text-zinc-400">
                   {formData.bio.length}/500
                 </p>
+
+                <FieldError name="bio" />
               </div>
             </div>
           </div>
@@ -248,6 +336,7 @@ export default function AddFreelancerProfile() {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 w-full">
+
               {/* Skills */}
               <div className="min-w-0">
                 <label className={labelStyle}>
@@ -290,6 +379,7 @@ export default function AddFreelancerProfile() {
                         className="inline-flex items-center gap-1.5 rounded-md border border-zinc-200 bg-zinc-50 px-2.5 py-1 text-[12px] font-medium text-zinc-700"
                       >
                         {skill}
+
                         <button
                           type="button"
                           onClick={() => removeSkill(skill)}
@@ -301,6 +391,8 @@ export default function AddFreelancerProfile() {
                     ))}
                   </div>
                 )}
+
+                <FieldError name="skills" />
               </div>
 
               {/* Services */}
@@ -345,6 +437,7 @@ export default function AddFreelancerProfile() {
                         className="inline-flex items-center gap-1.5 rounded-md border border-zinc-200 bg-zinc-50 px-2.5 py-1 text-[12px] font-medium text-zinc-700"
                       >
                         {service}
+
                         <button
                           type="button"
                           onClick={() => removeService(service)}
@@ -356,9 +449,12 @@ export default function AddFreelancerProfile() {
                     ))}
                   </div>
                 )}
+
+                <FieldError name="services" />
               </div>
             </div>
           </div>
+
           <div className="border-t border-zinc-100" />
 
           {/* Professional Details */}
@@ -372,6 +468,7 @@ export default function AddFreelancerProfile() {
             </div>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+
               {/* Experience */}
               <div>
                 <label className={labelStyle}>
@@ -384,7 +481,6 @@ export default function AddFreelancerProfile() {
                   value={formData.experience}
                   onChange={handleChange}
                   className={inputStyle}
-                  required
                 >
                   <option value="">Select experience</option>
                   <option value="Beginner">Beginner</option>
@@ -392,6 +488,8 @@ export default function AddFreelancerProfile() {
                   <option value="Experienced">Experienced</option>
                   <option value="Expert">Expert</option>
                 </select>
+
+                <FieldError name="experience" />
               </div>
 
               {/* Hourly rate */}
@@ -417,9 +515,11 @@ export default function AddFreelancerProfile() {
                     className={`${inputStyle} pl-9`}
                   />
                 </div>
+
+                <FieldError name="hourlyRate" />
               </div>
 
-              {/* Portfolio info */}
+              {/* Availability */}
               <div>
                 <label className={labelStyle}>
                   Availability
@@ -431,17 +531,17 @@ export default function AddFreelancerProfile() {
                   value={formData.availability}
                   onChange={handleChange}
                   className={inputStyle}
-                  defaultValue="Available for work"
                 >
-                  <option value="" disabled>
-                    Select availability
-                  </option>
+                  <option value="">Select availability</option>
                   <option value="available">Available for work</option>
                   <option value="busy">Busy</option>
                   <option value="part-time">Part-time</option>
                 </select>
+
+                <FieldError name="availability" />
               </div>
-              {/* category */}
+
+              {/* Category */}
               <div>
                 <label className={labelStyle}>
                   Category
@@ -453,17 +553,16 @@ export default function AddFreelancerProfile() {
                   value={formData.category}
                   onChange={handleChange}
                   className={inputStyle}
-                  defaultValue="Available for work"
                 >
-                  <option value="" disabled>
-                    Select category
-                  </option>
+                  <option value="">Select category</option>
                   <option value="Design">Design</option>
                   <option value="Programming">Programming</option>
                   <option value="Video & Animation">Video & Animation</option>
                   <option value="Marketing">Marketing</option>
                   <option value="Copywriting">Copywriting</option>
                 </select>
+
+                <FieldError name="category" />
               </div>
             </div>
           </div>
@@ -474,13 +573,14 @@ export default function AddFreelancerProfile() {
           <p className="text-[11px] text-zinc-400">
             Your profile will help clients find your skills.
           </p>
+
           <button
             type="submit"
             disabled={loading}
-            className={`inline-flex h-9 items-center justify-center gap-2 rounded-md bg-green-400 px-4 text-[25px] font-bold text-white shadow-sm transition ${
+            className={`inline-flex h-9 items-center justify-center gap-2 rounded-md px-4 text-[13px] font-semibold text-white shadow-sm transition ${
               loading
-                ? "bg-emerald-950/80 text-white/80 cursor-not-allowed shadow-none"
-                : "bg-emerald-800 hover:bg-emerald-900 active:scale-[0.99] text-white shadow-emerald-900/10"
+                ? "bg-emerald-950/80 cursor-not-allowed shadow-none"
+                : "bg-emerald-800 hover:bg-emerald-900 active:scale-[0.99] shadow-emerald-900/10"
             }`}
           >
             {loading ? (
@@ -498,13 +598,15 @@ export default function AddFreelancerProfile() {
                     r="10"
                     stroke="currentColor"
                     strokeWidth="4"
-                  ></circle>
+                  />
+
                   <path
                     className="opacity-75"
                     fill="currentColor"
-                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                  ></path>
+                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l-2.647z"
+                  />
                 </svg>
+
                 <span>Save profile en cours ...</span>
               </>
             ) : (
