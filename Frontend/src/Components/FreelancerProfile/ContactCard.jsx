@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Mail,
   MapPin,
@@ -9,17 +9,16 @@ import {
   ArrowUpRight,
   Check,
 } from "lucide-react";
-
+import { me } from "../services/authService";
 export default function ContactCard({ freelancer }) {
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState("");
   const [sent, setSent] = useState(false);
+  const [user, setUser] = useState(null);
+  const [loading , setLoading] = useState(false)
 
   const handleSendMessage = () => {
     if (!message.trim()) return;
-
-    console.log("Recipient:", freelancer.email);
-    console.log("Message:", message);
 
     setSent(true);
     setMessage("");
@@ -29,7 +28,30 @@ export default function ContactCard({ freelancer }) {
       setOpen(false);
     }, 1800);
   };
+     useEffect(() => {
+    const getUser = async () => {
+      const token = localStorage.getItem("token");
 
+      if (!token) {
+        setUser(null);
+        setLoading(false);
+        return;
+      }
+      try {
+        const userData = await me();
+        setUser(userData);
+        
+      } catch (error) {
+        console.error("Get User Error:", error.response?.data || error.message);
+        setUser(null);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    getUser();
+  }, []);
+  const curentuser = user?.id === Number(freelancer.user_id)
   return (
     <section className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm shadow-zinc-800/5">
 
@@ -86,7 +108,8 @@ export default function ContactCard({ freelancer }) {
       <div className="my-5 h-px bg-zinc-100" />
 
       {/* Message Button */}
-      <button
+      {!curentuser && (
+         <button
         type="button"
         onClick={() => {
           setOpen(!open);
@@ -114,7 +137,7 @@ export default function ContactCard({ freelancer }) {
           </>
         )}
       </button>
-
+      )}
       {/* Animated Message Panel */}
       <div
         className={`grid transition-all duration-500 ease-in-out ${

@@ -1,7 +1,7 @@
 
 import { MapPin, ArrowUpRight, Star } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-
+import SaveFreelancerButton from "../saved/SaveFreelancerButton";
 // Colors for freelancer avatars
 const avatarColors = [
   "bg-lime-100 text-lime-700",
@@ -63,11 +63,13 @@ export default function FreelancerCard({ freelancer ,currentUser }) {
           </div>
         </div>
 
-        {/* Rating - not available yet */}
-        <div className="flex shrink-0 items-center gap-1 text-[11px]">
-          <Star size={12} className="text-zinc-300" />
-          <span className="text-zinc-400">New</span>
-        </div>
+        {/* favourit freelancer */}
+        {!isOwnProfile && (
+          <SaveFreelancerButton 
+          freelancerId={freelancer.id}
+          initialSaved={freelancer.is_favorite > 0}
+        />
+        )}
       </div>
 
       {/* Service & Price */}

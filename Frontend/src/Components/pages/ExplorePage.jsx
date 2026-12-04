@@ -25,39 +25,44 @@ export default function ExplorePage() {
   const [freelancers, setFreelancers] = useState([]);
   const [currentUser, setCurrentUser] = useState(null);
   const handelFetchFreelancers = async () => {
-    setLoading(true);
-    try {
-      const token = localStorage.getItem("token");
-      const response = await axios.get(
-        "http://127.0.0.1:8000/api/getFreelancers",
-        {
-          headers: {
+  setLoading(true);
+
+  try {
+    const token = localStorage.getItem("token");
+
+    const response = await axios.get(
+      "http://127.0.0.1:8000/api/getFreelancers",
+      {
+        headers: {
+          Accept: "application/json",
+          ...(token && {
             Authorization: `Bearer ${token}`,
-            Accept: "application/json",
-            "Content-Type": "application/json",
-          },
+          }),
         },
-      );
-      const result = response.data;
-
-      console.log("Freelancers from API:", result);
-
-      setFreelancers(Array.isArray(result) ? result : []);
-    } catch (err) {
-      console.error("Register Error:", err);
-      if (err.response?.status === 422) {
-        setError(Object.values(err.response.data.errors).flat());
-      } else if (err.response?.status === 500) {
-        setError(["Something went wrong. Please try again later."]);
-      } else {
-        setError([
-          err.response?.data?.message || "An unexpected error occurred.",
-        ]);
       }
-    } finally {
-      setLoading(false);
+    );
+
+    const result = response.data;
+
+    console.log("Freelancers from API:", result);
+
+    setFreelancers(Array.isArray(result) ? result : []);
+
+  } catch (err) {
+    console.error("Fetch Freelancers Error:", err);
+
+    if (err.response?.status === 500) {
+      setError(["Something went wrong. Please try again later."]);
+    } else {
+      setError([
+        err.response?.data?.message || "An unexpected error occurred.",
+      ]);
     }
-  };
+
+  } finally {
+    setLoading(false);
+  }
+};
   // fetching the curent user authenticated
   const fetchCurrentUser = async () => {
   try {

@@ -3,7 +3,7 @@ import { Star } from "lucide-react";
 export default function ReviewsCard({ freelancer }) {
   const reviews = freelancer.clientReviews || [];
 
-  if (!reviews.length) return null;
+  // if (!reviews.length) return null;
 
   return (
     <section className="rounded-2xl shadow-sm shadow-gary-800 border border-zinc-200 bg-white p-5">

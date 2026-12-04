@@ -10,6 +10,7 @@ import PortfolioCard from "../FreelancerProfile/PortfolioCard";
 import ReviewsCard from "../FreelancerProfile/ReviewsCard";
 import Header from "../layouts/Header";
 import Footer from "../layouts/Footer";
+import ReviewForm from "../reviews/ReviewForm";
 export default function FreelancerProfile() {
   const location = useLocation();
   const navigate = useNavigate();
@@ -20,7 +21,6 @@ export default function FreelancerProfile() {
     return (
       <div className="min-h-screen bg-zinc-50 px-5 py-20">
         <div className="mx-auto max-w-md rounded-2xl border border-zinc-200 bg-white p-8 text-center">
-
           <h2 className="text-lg font-semibold text-zinc-900">
             Profile unavailable
           </h2>
@@ -35,7 +35,6 @@ export default function FreelancerProfile() {
           >
             Back to freelancers
           </button>
-
         </div>
       </div>
     );
@@ -43,46 +42,43 @@ export default function FreelancerProfile() {
 
   return (
     <div>
-    <main className="min-h-screen bg-zinc-50 px-4 py-6 sm:px-6">
-        <Header/>
-      <div className="mx-auto max-w-[1060px] space-y-4 mt-20">
+      <main className="min-h-screen bg-zinc-50 px-4 py-6 sm:px-6">
+        <Header />
+        <div className="mx-auto max-w-[1060px] space-y-4 mt-20">
+          {/* Profile Hero */}
+          <ProfileHero freelancer={freelancer} />
 
-        {/* Profile Hero */}
-        <ProfileHero freelancer={freelancer} />
+          {/* Profile Navigation */}
+          <ProfileTabs />
 
-        {/* Profile Navigation */}
-        <ProfileTabs />
+          {/* Profile Content */}
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+            {/* Main Content */}
+            <div className="space-y-4 lg:col-span-2">
+              <AboutCard freelancer={freelancer} />
 
-        {/* Profile Content */}
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+              <SkillsCard freelancer={freelancer} />
 
-          {/* Main Content */}
-          <div className="space-y-4 lg:col-span-2">
+              <ServicesCard freelancer={freelancer} />
+            </div>
 
-            <AboutCard freelancer={freelancer} />
+            {/* Sidebar */}
+            <aside className="space-y-4">
+              <ContactCard freelancer={freelancer} />
 
-            <SkillsCard freelancer={freelancer} />
+              <PortfolioCard freelancer={freelancer} />
 
-            <ServicesCard freelancer={freelancer} />
-
+              <ReviewForm
+                freelancerProfileId={freelancer.id}
+                onReviewAdded={(newReview) => {
+                  console.log("New review:", newReview);
+                }}
+              />
+            </aside>
           </div>
-
-          {/* Sidebar */}
-          <aside className="space-y-4">
-
-            <ContactCard freelancer={freelancer} />
-
-            <PortfolioCard freelancer={freelancer} />
-
-            <ReviewsCard freelancer={freelancer} />
-
-          </aside>
-
         </div>
-
-      </div>
-    </main>
-    <Footer/>
+      </main>
+      <Footer />
     </div>
   );
 }

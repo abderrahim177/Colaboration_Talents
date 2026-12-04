@@ -27,7 +27,7 @@ class AddProfileFreelancerController extends Controller
             'hourly_rate' => $credentials['hourlyRate'],
             'availability' => $credentials['availability'],
             'services' => $credentials['services'],
-            'category' =>$credentials['category']
+            'category' => $credentials['category']
         ]);
         return response()->json([
             'message' => 'Your freelancer profile has been saved successfully.',
@@ -35,10 +35,18 @@ class AddProfileFreelancerController extends Controller
         ], 201);
     }
 
-    public function index(Request $request)
+    public function index()
     {
-        $freelancers = FreelancerProfile::with('user')->get();
+        // نحاولو نجيبو user من Sanctum token
+        $user = Auth::guard('sanctum')->user();
 
-        return response()->json($freelancers, 200);
+        $query = FreelancerProfile::with('user');
+
+        // إلا كان user connecté، نحيدو profile ديالو
+        if ($user) {
+            $query->where('user_id', '!=', $user->id);
+        }
+
+        return response()->json($query->get(), 200);
     }
 }
