@@ -11,42 +11,49 @@ export default function RegisterPage() {
   const [error, setError] = useState([]);
   const navigate = useNavigate();
 
-  const handleRegister = async (data) => {
-    setError('')
-    setLoading(true);
-    try {
-      const response = await axios.post(
-        "http://127.0.0.1:8000/api/Register",
-        data,
-        {
-          headers: {
-            Accept: "application/json",
-            "Content-Type": "application/json",
-          },
-        }
-      );
-      if (response.data.access_token) {
-        localStorage.setItem("token", response.data.access_token);
-        navigate("/");
+ const handleRegister = async (data) => {
+  setError("");
+  setLoading(true);
+
+  try {
+    await axios.post(
+      "http://127.0.0.1:8000/api/Register",
+      data,
+      {
+        headers: {
+          Accept: "application/json",
+          "Content-Type": "application/json",
+        },
       }
-    } catch (err) {
-      console.error("Register Error:", err);
-      console.log("Status:", err.response?.status);
-      console.log("Response:", err.response?.data);
-      if (err.response?.data?.errors) {
-        const validationErrors = Object.values(
-          err.response.data.errors
-        ).flat();
-        setError(validationErrors);
-      } else {
-        setError([
-          err.response?.data?.message || "Une erreur est survenue."
-        ]);
-      }
-    } finally {
-      setLoading(false);
+    );
+
+    // نمشيو لصفحة OTP ونرسلو معاها email
+    navigate("/verify-email", {
+      state: {
+        email: data.email,
+      },
+    });
+
+  } catch (err) {
+    console.error("Register Error:", err);
+    console.log("Status:", err.response?.status);
+    console.log("Response:", err.response?.data);
+
+    if (err.response?.data?.errors) {
+      const validationErrors = Object.values(
+        err.response.data.errors
+      ).flat();
+
+      setError(validationErrors);
+    } else {
+      setError([
+        err.response?.data?.message || "Une erreur est survenue."
+      ]);
     }
-  };
+  } finally {
+    setLoading(false);
+  }
+};
 
   return (
     <div className="flex min-h-screen flex-col bg-white">

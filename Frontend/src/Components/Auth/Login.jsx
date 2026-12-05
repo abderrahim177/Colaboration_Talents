@@ -1,6 +1,8 @@
+
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Eye, EyeOff, GitBranch } from "lucide-react";
+import { loginSchema } from "../../Components/validation/loginSchema";
 
 function GoogleIcon() {
   return (
@@ -25,29 +27,58 @@ function GoogleIcon() {
   );
 }
 
-export default function LoginForm({ onSubmit, onGoogle, onGithub , loading , error }) {
+export default function LoginForm({
+  onSubmit,
+  onGoogle,
+  onGithub,
+  loading,
+  error = [],
+}) {
   const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [rememberMe, setRememberMe] = useState(false);
 
+  const [errors, setErrors] = useState({});
+
   const handleSubmit = (e) => {
     e.preventDefault();
 
-    onSubmit?.({
+    const result = loginSchema.safeParse({
       email,
       password,
       rememberMe,
     });
+
+    if (!result.success) {
+      const fieldErrors = result.error.flatten().fieldErrors;
+
+      setErrors({
+        email: fieldErrors.email?.[0],
+        password: fieldErrors.password?.[0],
+      });
+
+      return;
+    }
+
+    setErrors({});
+    onSubmit?.(result.data);
   };
 
   return (
     <div className="w-full max-w-[400px] space-y-6">
-      {error && (
-        <div className="bg-red-70 py-2 px-3 rounded-md">
-          <p className="text-red-700 font-semibold ">{error}</p>
+
+      {/* Backend Errors */}
+      {error?.length > 0 && (
+        <div className="rounded-md border border-red-200 bg-red-50 py-2 px-3">
+          {error.map((message, index) => (
+            <p key={index} className="text-sm text-red-700 font-medium">
+              {message}
+            </p>
+          ))}
         </div>
       )}
+
       {/* Heading */}
       <div className="space-y-2 text-center">
         <div className="mx-auto flex size-10 items-center justify-center rounded-xl bg-zinc-900 text-sm font-semibold text-white">
@@ -98,7 +129,8 @@ export default function LoginForm({ onSubmit, onGoogle, onGithub , loading , err
       </div>
 
       {/* Form */}
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+
         {/* Email */}
         <div className="space-y-2">
           <label
@@ -113,11 +145,21 @@ export default function LoginForm({ onSubmit, onGoogle, onGithub , loading , err
             type="email"
             placeholder="name@example.com"
             value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
+            onChange={(e) => {
+              setEmail(e.target.value);
+              setErrors((prev) => ({ ...prev, email: undefined }));
+            }}
             autoComplete="email"
-            className="flex h-10 w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-violet-400 focus:ring-2 focus:ring-violet-100"
+            className={`flex h-10 w-full rounded-lg border bg-white px-3 py-2 text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:ring-2 ${
+              errors.email
+                ? "border-red-400 focus:border-red-400 focus:ring-red-100"
+                : "border-zinc-200 focus:border-violet-400 focus:ring-violet-100"
+            }`}
           />
+
+          {errors.email && (
+            <p className="text-xs text-red-600">{errors.email}</p>
+          )}
         </div>
 
         {/* Password */}
@@ -144,10 +186,16 @@ export default function LoginForm({ onSubmit, onGoogle, onGithub , loading , err
               type={showPassword ? "text" : "password"}
               placeholder="Enter your password"
               value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
+              onChange={(e) => {
+                setPassword(e.target.value);
+                setErrors((prev) => ({ ...prev, password: undefined }));
+              }}
               autoComplete="current-password"
-              className="flex h-10 w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 pr-10 text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-violet-400 focus:ring-2 focus:ring-violet-100"
+              className={`flex h-10 w-full rounded-lg border bg-white px-3 py-2 pr-10 text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:ring-2 ${
+                errors.password
+                  ? "border-red-400 focus:border-red-400 focus:ring-red-100"
+                  : "border-zinc-200 focus:border-violet-400 focus:ring-violet-100"
+              }`}
             />
 
             <button
@@ -158,6 +206,10 @@ export default function LoginForm({ onSubmit, onGoogle, onGithub , loading , err
               {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
             </button>
           </div>
+
+          {errors.password && (
+            <p className="text-xs text-red-600">{errors.password}</p>
+          )}
         </div>
 
         {/* Remember */}
@@ -200,17 +252,17 @@ export default function LoginForm({ onSubmit, onGoogle, onGithub , loading , err
                   r="10"
                   stroke="currentColor"
                   strokeWidth="4"
-                ></circle>
+                />
                 <path
                   className="opacity-75"
                   fill="currentColor"
                   d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                ></path>
+                />
               </svg>
-              <span>Sing in en cours ...</span>
+              <span>Sign in en cours ...</span>
             </>
           ) : (
-            "Sing in"
+            "Sign in"
           )}
         </button>
       </form>

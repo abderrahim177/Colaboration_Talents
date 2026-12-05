@@ -1,7 +1,7 @@
 
 import { MapPin, ArrowUpRight, Star } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import SaveFreelancerButton from "../saved/SaveFreelancerButton";
+import SaveFreelancerButton from "../saved/SaveVideoButton";
 // Colors for freelancer avatars
 const avatarColors = [
   "bg-lime-100 text-lime-700",

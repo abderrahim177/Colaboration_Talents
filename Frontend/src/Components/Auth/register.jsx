@@ -1,6 +1,8 @@
+
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Eye, EyeOff, GitBranch } from "lucide-react";
+import { registerSchema } from "../validation/registerSchema";
 
 function GoogleIcon() {
   return (
@@ -30,6 +32,7 @@ export default function RegisterForm({
   onGoogle,
   onGithub,
   loading,
+  error = [],
 }) {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -38,31 +41,57 @@ export default function RegisterForm({
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [error, setError] = useState("");
+
+  const [errors, setErrors] = useState({});
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    setError("");
 
-    if (password !== confirmPassword) {
-      setError("Passwords do not match.");
-      return;
-    }
-    onSubmit?.({
+    const result = registerSchema.safeParse({
       name,
       email,
       password,
       confirmPassword,
     });
+
+    if (!result.success) {
+      const fieldErrors = result.error.flatten().fieldErrors;
+
+      setErrors({
+        name: fieldErrors.name?.[0],
+        email: fieldErrors.email?.[0],
+        password: fieldErrors.password?.[0],
+        confirmPassword: fieldErrors.confirmPassword?.[0],
+      });
+
+      return;
+    }
+
+    setErrors({});
+
+    // Laravel confirmed rule expects password_confirmation
+    onSubmit?.({
+      name: result.data.name,
+      email: result.data.email,
+      password: result.data.password,
+      password_confirmation: result.data.confirmPassword,
+    });
   };
 
   return (
     <div className="w-full max-w-[400px] space-y-5">
-      {error && (
-        <div className="bg-red-70 py-2 px-3 rounded-md">
-          <p className="text-red-700 font-semibold ">{error}</p>
+
+      {/* Backend Errors */}
+      {error?.length > 0 && (
+        <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2">
+          {error.map((message, index) => (
+            <p key={index} className="text-xs text-red-600">
+              {message}
+            </p>
+          ))}
         </div>
       )}
+
       {/* Heading */}
       <div className="space-y-2 text-center">
         <div className="mx-auto flex size-10 items-center justify-center rounded-xl bg-zinc-900 text-sm font-semibold text-white">
@@ -113,7 +142,8 @@ export default function RegisterForm({
       </div>
 
       {/* Form */}
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+
         {/* Name */}
         <div className="space-y-2">
           <label
@@ -128,11 +158,21 @@ export default function RegisterForm({
             type="text"
             placeholder="John Doe"
             value={name}
-            onChange={(e) => setName(e.target.value)}
-            required
+            onChange={(e) => {
+              setName(e.target.value);
+              setErrors((prev) => ({ ...prev, name: undefined }));
+            }}
             autoComplete="name"
-            className="flex h-10 w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-violet-400 focus:ring-2 focus:ring-violet-100"
+            className={`flex h-10 w-full rounded-lg border bg-white px-3 py-2 text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:ring-2 ${
+              errors.name
+                ? "border-red-400 focus:border-red-400 focus:ring-red-100"
+                : "border-zinc-200 focus:border-violet-400 focus:ring-violet-100"
+            }`}
           />
+
+          {errors.name && (
+            <p className="text-xs text-red-600">{errors.name}</p>
+          )}
         </div>
 
         {/* Email */}
@@ -149,11 +189,21 @@ export default function RegisterForm({
             type="email"
             placeholder="name@example.com"
             value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
+            onChange={(e) => {
+              setEmail(e.target.value);
+              setErrors((prev) => ({ ...prev, email: undefined }));
+            }}
             autoComplete="email"
-            className="flex h-10 w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-violet-400 focus:ring-2 focus:ring-violet-100"
+            className={`flex h-10 w-full rounded-lg border bg-white px-3 py-2 text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:ring-2 ${
+              errors.email
+                ? "border-red-400 focus:border-red-400 focus:ring-red-100"
+                : "border-zinc-200 focus:border-violet-400 focus:ring-violet-100"
+            }`}
           />
+
+          {errors.email && (
+            <p className="text-xs text-red-600">{errors.email}</p>
+          )}
         </div>
 
         {/* Password */}
@@ -171,11 +221,16 @@ export default function RegisterForm({
               type={showPassword ? "text" : "password"}
               placeholder="Create a password"
               value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              minLength={8}
+              onChange={(e) => {
+                setPassword(e.target.value);
+                setErrors((prev) => ({ ...prev, password: undefined }));
+              }}
               autoComplete="new-password"
-              className="flex h-10 w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 pr-10 text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-violet-400 focus:ring-2 focus:ring-violet-100"
+              className={`flex h-10 w-full rounded-lg border bg-white px-3 py-2 pr-10 text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:ring-2 ${
+                errors.password
+                  ? "border-red-400 focus:border-red-400 focus:ring-red-100"
+                  : "border-zinc-200 focus:border-violet-400 focus:ring-violet-100"
+              }`}
             />
 
             <button
@@ -190,6 +245,10 @@ export default function RegisterForm({
           <p className="text-[11px] text-zinc-400">
             Password must be at least 8 characters.
           </p>
+
+          {errors.password && (
+            <p className="text-xs text-red-600">{errors.password}</p>
+          )}
         </div>
 
         {/* Confirm Password */}
@@ -207,28 +266,42 @@ export default function RegisterForm({
               type={showConfirmPassword ? "text" : "password"}
               placeholder="Confirm your password"
               value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              required
+              onChange={(e) => {
+                setConfirmPassword(e.target.value);
+                setErrors((prev) => ({
+                  ...prev,
+                  confirmPassword: undefined,
+                }));
+              }}
               autoComplete="new-password"
-              className="flex h-10 w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 pr-10 text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-violet-400 focus:ring-2 focus:ring-violet-100"
+              className={`flex h-10 w-full rounded-lg border bg-white px-3 py-2 pr-10 text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:ring-2 ${
+                errors.confirmPassword
+                  ? "border-red-400 focus:border-red-400 focus:ring-red-100"
+                  : "border-zinc-200 focus:border-violet-400 focus:ring-violet-100"
+              }`}
             />
 
             <button
               type="button"
-              onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+              onClick={() =>
+                setShowConfirmPassword(!showConfirmPassword)
+              }
               className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 transition hover:text-zinc-700"
             >
-              {showConfirmPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+              {showConfirmPassword ? (
+                <EyeOff size={16} />
+              ) : (
+                <Eye size={16} />
+              )}
             </button>
           </div>
-        </div>
 
-        {/* Error */}
-        {error && (
-          <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-600">
-            {error}
-          </p>
-        )}
+          {errors.confirmPassword && (
+            <p className="text-xs text-red-600">
+              {errors.confirmPassword}
+            </p>
+          )}
+        </div>
 
         {/* Submit */}
         <button
@@ -255,14 +328,14 @@ export default function RegisterForm({
                   r="10"
                   stroke="currentColor"
                   strokeWidth="4"
-                ></circle>
+                />
                 <path
                   className="opacity-75"
                   fill="currentColor"
-                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                ></path>
+                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l-2.647z"
+                />
               </svg>
-              <span>Regester en cours ...</span>
+              <span>Register en cours ...</span>
             </>
           ) : (
             "Créer mon compte"

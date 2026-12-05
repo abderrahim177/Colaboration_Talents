@@ -14,7 +14,6 @@ class AddProfileFreelancerController extends Controller
         $credentials = $request->validated();
 
         $user = Auth::user();
-
         $freelancer = FreelancerProfile::create([
             'user_id' => $user->id,
             'name' => $user->name,

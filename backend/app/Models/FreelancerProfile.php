@@ -38,4 +38,8 @@ class FreelancerProfile extends Model
     {
         return $this->hasMany(Favorite::class, 'freelancer_profile_id');
     }
+    public function favorite()
+    {
+        return $this->hasMany(Favorite::class);
+    }
 }
