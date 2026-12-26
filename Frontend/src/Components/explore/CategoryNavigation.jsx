@@ -2,9 +2,10 @@ export default function CategoryNavigation({
   categories,
   activeCategory,
   onCategoryChange,
- }) {
+  counts = {},
+}) {
   return (
-    <div className=" mb-6 flex items-center gap-1.5 overflow-x-auto border-b border-zinc-200 pb-3 scrollbar-hide">
+    <div className="no-scrollbar -mx-1 flex items-center gap-1.5 overflow-x-auto px-1 py-1">
       {categories.map((category) => {
         const active = activeCategory === category;
 
@@ -12,22 +13,23 @@ export default function CategoryNavigation({
           <button
             key={category}
             onClick={() => onCategoryChange(category)}
-            className={`group relative shrink-0 rounded-lg px-3.5 py-2 text-[11px] font-semibold tracking-tight transition-all duration-300 ${
+            className={`group relative shrink-0 rounded-full px-3.5 py-2 text-[12px] font-medium transition-all duration-300 ${
               active
-                ? "bg-[#d9ff70] text-zinc-900"
-                : "bg-transparent text-zinc-500 bg-zinc-50 hover:bg-zinc-100 hover:text-zinc-900"
+                ? "bg-ink-900 text-white shadow-[0_10px_24px_-16px_rgba(13,18,16,0.9)]"
+                : "border border-line bg-white text-ink-500 hover:border-ink-300 hover:text-ink-900"
             }`}
           >
-            <span>{category}</span>
+            {category}
 
-            {/* Hover underline */}
-            <span
-              className={`absolute -bottom-[5px] left-1/2 h-[2px] -translate-x-1/2 rounded-full bg-[#a3c94a] transition-all duration-300 ${
-                active
-                  ? "w-0"
-                  : "w-0 group-hover:w-[calc(100%-24px)]"
-              }`}
-            />
+            {typeof counts[category] === "number" && (
+              <span
+                className={`ml-1.5 text-[10px] tabular-nums ${
+                  active ? "text-white/45" : "text-ink-300"
+                }`}
+              >
+                {counts[category]}
+              </span>
+            )}
           </button>
         );
       })}

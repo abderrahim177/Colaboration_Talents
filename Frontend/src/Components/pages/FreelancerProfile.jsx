@@ -1,5 +1,5 @@
 import { useLocation, useNavigate } from "react-router-dom";
-
+import { ArrowLeft } from "lucide-react";
 import ProfileHero from "../FreelancerProfile/ProfileHero";
 import ProfileTabs from "../FreelancerProfile/ProfileTabs";
 import AboutCard from "../FreelancerProfile/AboutCard";
@@ -11,6 +11,7 @@ import ReviewsCard from "../FreelancerProfile/ReviewsCard";
 import Header from "../layouts/Header";
 import Footer from "../layouts/Footer";
 import ReviewForm from "../reviews/ReviewForm";
+
 export default function FreelancerProfile() {
   const location = useLocation();
   const navigate = useNavigate();
@@ -19,21 +20,22 @@ export default function FreelancerProfile() {
 
   if (!freelancer) {
     return (
-      <div className="min-h-screen bg-zinc-50 px-5 py-20">
-        <div className="mx-auto max-w-md rounded-2xl border border-zinc-200 bg-white p-8 text-center">
-          <h2 className="text-lg font-semibold text-zinc-900">
+      <div className="min-h-screen bg-canvas px-5 py-20">
+        <div className="mx-auto max-w-md rounded-[24px] border border-line bg-white p-8 text-center">
+          <h2 className="text-[17px] font-semibold text-ink-900">
             Profile unavailable
           </h2>
 
-          <p className="mt-2 text-sm text-zinc-500">
-            We couldn't load this freelancer's profile.
+          <p className="mt-2 text-[12.5px] leading-6 text-ink-500">
+            We couldn&apos;t load this profile. Open it again from the talent
+            directory.
           </p>
 
           <button
             onClick={() => navigate("/freelancers")}
-            className="mt-5 rounded-xl bg-violet-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-violet-700"
+            className="mt-5 rounded-full bg-ink-900 px-5 py-2.5 text-[12.5px] font-medium text-white transition-colors hover:bg-ink-800"
           >
-            Back to freelancers
+            Back to talent
           </button>
         </div>
       </div>
@@ -41,43 +43,46 @@ export default function FreelancerProfile() {
   }
 
   return (
-    <div>
-      <main className="min-h-screen bg-zinc-50 px-4 py-6 sm:px-6">
-        <Header />
-        <div className="mx-auto max-w-[1060px] space-y-4 mt-20">
-          {/* Profile Hero */}
+    <div className="min-h-screen bg-canvas">
+      <Header />
+
+      <main className="shell pb-20 pt-[104px]">
+        <button
+          onClick={() => navigate("/freelancers")}
+          className="group mb-5 inline-flex items-center gap-1.5 text-[12px] font-medium text-ink-500 transition-colors hover:text-ink-900"
+        >
+          <ArrowLeft
+            size={14}
+            className="transition-transform duration-300 group-hover:-translate-x-0.5"
+          />
+          All talent
+        </button>
+
+        <div className="space-y-4">
           <ProfileHero freelancer={freelancer} />
 
-          {/* Profile Navigation */}
           <ProfileTabs />
 
-          {/* Profile Content */}
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-            {/* Main Content */}
             <div className="space-y-4 lg:col-span-2">
               <AboutCard freelancer={freelancer} />
-
               <SkillsCard freelancer={freelancer} />
-
               <ServicesCard freelancer={freelancer} />
+              <ReviewsCard freelancer={freelancer} />
             </div>
 
-            {/* Sidebar */}
             <aside className="space-y-4">
               <ContactCard freelancer={freelancer} />
-
               <PortfolioCard freelancer={freelancer} />
-
               <ReviewForm
                 freelancerProfileId={freelancer.id}
-                onReviewAdded={(newReview) => {
-                  console.log("New review:", newReview);
-                }}
+                onReviewAdded={() => {}}
               />
             </aside>
           </div>
         </div>
       </main>
+
       <Footer />
     </div>
   );

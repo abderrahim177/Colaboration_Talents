@@ -1,4 +1,3 @@
-
 import { ArrowUpRight, ExternalLink } from "lucide-react";
 
 export default function PortfolioCard({ freelancer }) {
@@ -7,10 +6,12 @@ export default function PortfolioCard({ freelancer }) {
   if (!portfolio) return null;
 
   return (
-    <section className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm shadow-gray-200">
-
+    <section
+      id="portfolio"
+      className="scroll-mt-28 rounded-[22px] border border-line bg-white p-6"
+    >
       <div className="mb-4 flex items-center justify-between">
-        <h2 className="text-base font-semibold text-zinc-900">
+        <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-ink-900">
           Portfolio
         </h2>
       </div>
@@ -19,30 +20,29 @@ export default function PortfolioCard({ freelancer }) {
         href={portfolio}
         target="_blank"
         rel="noopener noreferrer"
-        className="group flex items-center justify-between rounded-xl border border-zinc-100 p-4 transition hover:border-zinc-300 hover:bg-zinc-50"
+        className="group flex items-center justify-between gap-3 rounded-2xl border border-line-soft bg-canvas/60 p-3.5 transition-colors duration-300 hover:border-line hover:bg-canvas"
       >
-        <div className="flex items-center gap-3">
-          <div className="flex size-10 items-center justify-center rounded-lg bg-violet-50 text-violet-600">
-            <ExternalLink size={18} />
-          </div>
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-white text-ink-500 shadow-sm">
+            <ExternalLink size={15} />
+          </span>
 
-          <div>
-            <h3 className="text-sm font-medium text-zinc-900">
-              View Portfolio
+          <div className="min-w-0">
+            <h3 className="text-[12.5px] font-medium text-ink-900">
+              View portfolio
             </h3>
 
-            <p className="mt-1 max-w-[220px] truncate text-xs text-zinc-500">
+            <p className="mt-0.5 truncate text-[11px] text-ink-400">
               {portfolio}
             </p>
           </div>
         </div>
 
         <ArrowUpRight
-          size={17}
-          className="text-zinc-400 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+          size={15}
+          className="shrink-0 text-ink-400 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
         />
       </a>
-
     </section>
   );
 }

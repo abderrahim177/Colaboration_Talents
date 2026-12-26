@@ -1,7 +1,6 @@
-
 import { useEffect, useState } from "react";
-import axios from "axios";
 import { Bookmark } from "lucide-react";
+import api, { authHeaders } from "../Api/axios";
 
 export default function SaveFreelancerButton({
   freelancerId,
@@ -20,32 +19,17 @@ export default function SaveFreelancerButton({
     setLoading(true);
 
     try {
-      const token = localStorage.getItem("token");
-
       if (isSaved) {
-        await axios.delete(
-          `http://127.0.0.1:8000/api/favorites/${freelancerId}`,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-              Accept: "application/json",
-            },
-          }
-        );
+        await api.delete(`/favorites/${freelancerId}`, {
+          headers: authHeaders(),
+        });
 
         setIsSaved(false);
       } else {
-        await axios.post(
-          "http://127.0.0.1:8000/api/favorites",
-          {
-            freelancer_profile_id: freelancerId,
-          },
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-              Accept: "application/json",
-            },
-          }
+        await api.post(
+          "/favorites",
+          { freelancer_profile_id: freelancerId },
+          { headers: authHeaders() }
         );
 
         setIsSaved(true);
@@ -64,16 +48,16 @@ export default function SaveFreelancerButton({
       disabled={loading}
       aria-label={isSaved ? "Remove from favorites" : "Save freelancer"}
       title={isSaved ? "Remove from favorites" : "Save freelancer"}
-      className="flex h-9 w-9 items-center justify-center rounded-full border border-zinc-200 bg-white text-zinc-600 transition hover:border-lime-400 hover:bg-lime-50 disabled:opacity-50"
+      className={`flex size-9 shrink-0 items-center justify-center rounded-xl border transition-all duration-300 disabled:opacity-50 ${
+        isSaved
+          ? "border-accent-strong bg-accent-soft text-[#4F6B12]"
+          : "border-line bg-white text-ink-400 hover:border-ink-300 hover:text-ink-700"
+      }`}
     >
       <Bookmark
-        size={18}
-        strokeWidth={1.8}
-        className={
-          isSaved
-            ? "fill-lime-400 text-zinc-900"
-            : "fill-transparent"
-        }
+        size={15}
+        strokeWidth={1.9}
+        className={isSaved ? "fill-[#7FA02A] text-[#7FA02A]" : "fill-transparent"}
       />
     </button>
   );

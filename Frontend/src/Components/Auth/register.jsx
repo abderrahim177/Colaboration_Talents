@@ -1,7 +1,6 @@
-
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Eye, EyeOff, GitBranch } from "lucide-react";
+import { Eye, EyeOff, GitBranch, LoaderCircle } from "lucide-react";
 import { registerSchema } from "../validation/registerSchema";
 
 function GoogleIcon() {
@@ -27,6 +26,13 @@ function GoogleIcon() {
   );
 }
 
+const fieldClass = (invalid) =>
+  `flex h-11 w-full rounded-xl border bg-white px-3.5 text-[13px] text-ink-900 outline-none transition-all duration-200 placeholder:text-ink-400 focus:ring-4 ${
+    invalid
+      ? "border-[#E4A3A3] focus:border-[#D98B8B] focus:ring-[#FBEDED]"
+      : "border-line focus:border-ink-400 focus:ring-ink-900/5"
+  }`;
+
 export default function RegisterForm({
   onSubmit,
   onGoogle,
@@ -36,16 +42,14 @@ export default function RegisterForm({
 }) {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-
   const [errors, setErrors] = useState({});
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
+  const handleSubmit = (event) => {
+    event.preventDefault();
 
     const result = registerSchema.safeParse({
       name,
@@ -69,7 +73,6 @@ export default function RegisterForm({
 
     setErrors({});
 
-    // Laravel confirmed rule expects password_confirmation
     onSubmit?.({
       name: result.data.name,
       email: result.data.email,
@@ -79,40 +82,42 @@ export default function RegisterForm({
   };
 
   return (
-    <div className="w-full max-w-[400px] space-y-5">
+    <div className="space-y-6">
+      <div>
+        <Link
+          to="/"
+          className="mb-6 inline-flex items-center gap-2 text-[13px] font-semibold text-ink-900 lg:hidden"
+        >
+          <span className="flex size-8 items-center justify-center rounded-lg bg-ink-900 text-[11px] text-accent">
+            C
+          </span>
+          CoLab
+        </Link>
 
-      {/* Backend Errors */}
+        <h1 className="text-[26px] font-semibold tracking-[-0.03em] text-ink-900">
+          Create your account
+        </h1>
+
+        <p className="mt-1.5 text-[13px] text-ink-500">
+          Join CoLab and start working with talented people.
+        </p>
+      </div>
+
       {error?.length > 0 && (
-        <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2">
+        <div className="rounded-xl border border-[#F3D6D6] bg-[#FDF3F3] px-3.5 py-2.5">
           {error.map((message, index) => (
-            <p key={index} className="text-xs text-red-600">
+            <p key={index} className="text-[12px] font-medium text-[#9B3B3B]">
               {message}
             </p>
           ))}
         </div>
       )}
 
-      {/* Heading */}
-      <div className="space-y-2 text-center">
-        <div className="mx-auto flex size-10 items-center justify-center rounded-xl bg-zinc-900 text-sm font-semibold text-white">
-          C
-        </div>
-
-        <h1 className="text-2xl font-semibold tracking-tight text-zinc-900">
-          Create an account
-        </h1>
-
-        <p className="text-sm text-zinc-500">
-          Join CoLab and start working with talented people
-        </p>
-      </div>
-
-      {/* Social Register */}
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-2.5">
         <button
           type="button"
           onClick={() => onGoogle?.()}
-          className="flex h-10 items-center justify-center gap-2 rounded-lg border border-zinc-200 bg-white text-sm font-medium text-zinc-700 shadow-sm transition hover:bg-zinc-50 hover:border-zinc-300"
+          className="flex h-11 items-center justify-center gap-2 rounded-xl border border-line bg-white text-[12.5px] font-medium text-ink-700 transition-colors hover:border-ink-300 hover:bg-canvas"
         >
           <GoogleIcon />
           Google
@@ -121,34 +126,30 @@ export default function RegisterForm({
         <button
           type="button"
           onClick={() => onGithub?.()}
-          className="flex h-10 items-center justify-center gap-2 rounded-lg border border-zinc-200 bg-white text-sm font-medium text-zinc-700 shadow-sm transition hover:bg-zinc-50 hover:border-zinc-300"
+          className="flex h-11 items-center justify-center gap-2 rounded-xl border border-line bg-white text-[12.5px] font-medium text-ink-700 transition-colors hover:border-ink-300 hover:bg-canvas"
         >
-          <GitBranch size={16} />
+          <GitBranch size={15} />
           GitHub
         </button>
       </div>
 
-      {/* Divider */}
       <div className="relative">
         <div className="absolute inset-0 flex items-center">
-          <div className="w-full border-t border-zinc-200" />
+          <div className="w-full border-t border-line" />
         </div>
 
         <div className="relative flex justify-center">
-          <span className="bg-white px-3 text-xs text-zinc-400">
-            Or register with email
+          <span className="bg-white px-3 text-[11px] text-ink-400">
+            or register with email
           </span>
         </div>
       </div>
 
-      {/* Form */}
       <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-
-        {/* Name */}
-        <div className="space-y-2">
+        <div className="space-y-1.5">
           <label
             htmlFor="register-name"
-            className="text-sm font-medium text-zinc-900"
+            className="text-[11.5px] font-semibold text-ink-700"
           >
             Full name
           </label>
@@ -158,28 +159,23 @@ export default function RegisterForm({
             type="text"
             placeholder="John Doe"
             value={name}
-            onChange={(e) => {
-              setName(e.target.value);
+            onChange={(event) => {
+              setName(event.target.value);
               setErrors((prev) => ({ ...prev, name: undefined }));
             }}
             autoComplete="name"
-            className={`flex h-10 w-full rounded-lg border bg-white px-3 py-2 text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:ring-2 ${
-              errors.name
-                ? "border-red-400 focus:border-red-400 focus:ring-red-100"
-                : "border-zinc-200 focus:border-violet-400 focus:ring-violet-100"
-            }`}
+            className={fieldClass(Boolean(errors.name))}
           />
 
           {errors.name && (
-            <p className="text-xs text-red-600">{errors.name}</p>
+            <p className="text-[11px] text-[#B04545]">{errors.name}</p>
           )}
         </div>
 
-        {/* Email */}
-        <div className="space-y-2">
+        <div className="space-y-1.5">
           <label
             htmlFor="register-email"
-            className="text-sm font-medium text-zinc-900"
+            className="text-[11.5px] font-semibold text-ink-700"
           >
             Email
           </label>
@@ -189,28 +185,23 @@ export default function RegisterForm({
             type="email"
             placeholder="name@example.com"
             value={email}
-            onChange={(e) => {
-              setEmail(e.target.value);
+            onChange={(event) => {
+              setEmail(event.target.value);
               setErrors((prev) => ({ ...prev, email: undefined }));
             }}
             autoComplete="email"
-            className={`flex h-10 w-full rounded-lg border bg-white px-3 py-2 text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:ring-2 ${
-              errors.email
-                ? "border-red-400 focus:border-red-400 focus:ring-red-100"
-                : "border-zinc-200 focus:border-violet-400 focus:ring-violet-100"
-            }`}
+            className={fieldClass(Boolean(errors.email))}
           />
 
           {errors.email && (
-            <p className="text-xs text-red-600">{errors.email}</p>
+            <p className="text-[11px] text-[#B04545]">{errors.email}</p>
           )}
         </div>
 
-        {/* Password */}
-        <div className="space-y-2">
+        <div className="space-y-1.5">
           <label
             htmlFor="register-password"
-            className="text-sm font-medium text-zinc-900"
+            className="text-[11.5px] font-semibold text-ink-700"
           >
             Password
           </label>
@@ -221,41 +212,37 @@ export default function RegisterForm({
               type={showPassword ? "text" : "password"}
               placeholder="Create a password"
               value={password}
-              onChange={(e) => {
-                setPassword(e.target.value);
+              onChange={(event) => {
+                setPassword(event.target.value);
                 setErrors((prev) => ({ ...prev, password: undefined }));
               }}
               autoComplete="new-password"
-              className={`flex h-10 w-full rounded-lg border bg-white px-3 py-2 pr-10 text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:ring-2 ${
-                errors.password
-                  ? "border-red-400 focus:border-red-400 focus:ring-red-100"
-                  : "border-zinc-200 focus:border-violet-400 focus:ring-violet-100"
-              }`}
+              className={`${fieldClass(Boolean(errors.password))} pr-10`}
             />
 
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 transition hover:text-zinc-700"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-400 transition-colors hover:text-ink-700"
+              aria-label={showPassword ? "Hide password" : "Show password"}
             >
-              {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+              {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
             </button>
           </div>
 
-          <p className="text-[11px] text-zinc-400">
-            Password must be at least 8 characters.
+          <p className="text-[10.5px] text-ink-400">
+            At least 8 characters.
           </p>
 
           {errors.password && (
-            <p className="text-xs text-red-600">{errors.password}</p>
+            <p className="text-[11px] text-[#B04545]">{errors.password}</p>
           )}
         </div>
 
-        {/* Confirm Password */}
-        <div className="space-y-2">
+        <div className="space-y-1.5">
           <label
             htmlFor="register-confirm-password"
-            className="text-sm font-medium text-zinc-900"
+            className="text-[11.5px] font-semibold text-ink-700"
           >
             Confirm password
           </label>
@@ -266,89 +253,54 @@ export default function RegisterForm({
               type={showConfirmPassword ? "text" : "password"}
               placeholder="Confirm your password"
               value={confirmPassword}
-              onChange={(e) => {
-                setConfirmPassword(e.target.value);
-                setErrors((prev) => ({
-                  ...prev,
-                  confirmPassword: undefined,
-                }));
+              onChange={(event) => {
+                setConfirmPassword(event.target.value);
+                setErrors((prev) => ({ ...prev, confirmPassword: undefined }));
               }}
               autoComplete="new-password"
-              className={`flex h-10 w-full rounded-lg border bg-white px-3 py-2 pr-10 text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:ring-2 ${
-                errors.confirmPassword
-                  ? "border-red-400 focus:border-red-400 focus:ring-red-100"
-                  : "border-zinc-200 focus:border-violet-400 focus:ring-violet-100"
-              }`}
+              className={`${fieldClass(Boolean(errors.confirmPassword))} pr-10`}
             />
 
             <button
               type="button"
-              onClick={() =>
-                setShowConfirmPassword(!showConfirmPassword)
+              onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-400 transition-colors hover:text-ink-700"
+              aria-label={
+                showConfirmPassword ? "Hide password" : "Show password"
               }
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 transition hover:text-zinc-700"
             >
-              {showConfirmPassword ? (
-                <EyeOff size={16} />
-              ) : (
-                <Eye size={16} />
-              )}
+              {showConfirmPassword ? <EyeOff size={15} /> : <Eye size={15} />}
             </button>
           </div>
 
           {errors.confirmPassword && (
-            <p className="text-xs text-red-600">
+            <p className="text-[11px] text-[#B04545]">
               {errors.confirmPassword}
             </p>
           )}
         </div>
 
-        {/* Submit */}
         <button
           type="submit"
           disabled={loading}
-          className={`w-full font-semibold py-3 rounded-xl text-xs transition-all shadow-md mt-2 cursor-pointer flex items-center justify-center gap-2 ${
-            loading
-              ? "bg-emerald-950/80 text-white/80 cursor-not-allowed shadow-none"
-              : "bg-emerald-800 hover:bg-emerald-900 active:scale-[0.99] text-white shadow-emerald-900/10"
-          }`}
+          className="mt-1 flex w-full items-center justify-center gap-2 rounded-xl bg-ink-900 py-3 text-[13px] font-semibold text-white transition-all duration-300 hover:bg-ink-800 disabled:opacity-70"
         >
           {loading ? (
             <>
-              <svg
-                className="animate-spin -ml-1 mr-2 h-4 w-4 text-white"
-                xmlns="http://www.w3.org/2000/svg"
-                fill="none"
-                viewBox="0 0 24 24"
-              >
-                <circle
-                  className="opacity-25"
-                  cx="12"
-                  cy="12"
-                  r="10"
-                  stroke="currentColor"
-                  strokeWidth="4"
-                />
-                <path
-                  className="opacity-75"
-                  fill="currentColor"
-                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l-2.647z"
-                />
-              </svg>
-              <span>Register en cours ...</span>
+              <LoaderCircle size={15} className="animate-spin" />
+              Creating account...
             </>
           ) : (
-            "Créer mon compte"
+            "Create my account"
           )}
         </button>
       </form>
 
-      {/* Footer */}
-      <p className="text-center text-sm text-zinc-500">
+      <p className="text-center text-[12.5px] text-ink-500">
         Already have an account?{" "}
         <Link
           to="/login"
-          className="font-medium text-violet-600 transition hover:text-violet-700 hover:underline"
+          className="font-semibold text-ink-900 underline decoration-line decoration-2 underline-offset-4 transition-colors hover:decoration-accent-strong"
         >
           Sign in
         </Link>

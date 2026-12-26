@@ -1,116 +1,151 @@
-import { ArrowRight } from "lucide-react";
-import MoroccoVisual from "./MoroccoVisual";
-import FloatingTalent from "./FloatingTalent";
+import { ArrowRight, Sparkles, ShieldCheck } from "lucide-react";
 import { Link } from "react-router-dom";
+import { lazy, Suspense } from "react";
+import FloatingTalent from "./FloatingTalent";
+import MoroccoVisual from "./MoroccoVisual";
+
+const CollabScene = lazy(() => import("./CollabScene"));
+
+const stats = [
+  { value: "5", label: "Disciplines" },
+  { value: "100%", label: "Direct contact" },
+  { value: "0", label: "Agency fees" },
+];
 
 export default function HomeHero() {
   return (
-    <section className="relative flex min-h-[690px] flex-col items-center overflow-hidden px-5 pt-12">
+    <section className="relative overflow-hidden bg-ink-950 text-white">
+      <div className="pointer-events-none absolute inset-0 grid-lines opacity-70" />
 
-      {/* Dotted background */}
-      <div
-        className="pointer-events-none absolute inset-0 opacity-[0.45]"
-        style={{
-          backgroundImage:
-            "radial-gradient(#d4d4d8 0.8px, transparent 0.8px)",
-          backgroundSize: "7px 7px",
-          maskImage:
-            "linear-gradient(to bottom, black 0%, black 40%, transparent 85%)",
-        }}
-      />
+      <div className="pointer-events-none absolute -left-40 top-10 size-[520px] rounded-full bg-[radial-gradient(circle,rgba(207,245,95,0.16),transparent_65%)] blur-2xl" />
+      <div className="pointer-events-none absolute -right-32 bottom-0 size-[420px] rounded-full bg-[radial-gradient(circle,rgba(111,140,255,0.14),transparent_65%)] blur-2xl" />
 
-      {/* NEW Morocco map background */}
-      <div className="pointer-events-none absolute inset-0 z-0 opacity-[0.18]">
-        <MoroccoVisual />
-      </div>
+      <MoroccoVisual className="absolute inset-y-0 right-0 w-[720px] text-white/[0.09]" />
 
-      {/* Hero Content */}
-      <div className="relative z-10 mx-auto max-w-[760px] text-center">
+      <div className="shell relative grid items-center gap-10 pb-16 pt-[112px] lg:grid-cols-[1.08fr_0.92fr] lg:gap-8 lg:pb-24 lg:pt-[124px]">
+        <div className="relative z-10">
+          <div className="rise-in inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/[0.05] px-3 py-1.5 backdrop-blur-sm">
+            <Sparkles size={12} className="text-accent" />
+            <span className="text-[11px] font-medium tracking-wide text-white/70">
+              A collaboration network for modern skills
+            </span>
+          </div>
 
-        <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-white px-3 py-1 text-[10px] shadow-sm">
-          <span className="rounded-full bg-[#d9ff70] px-2 py-0.5 font-medium text-zinc-900">
-            Get Started
-          </span>
+          <h1 className="mt-6 text-[38px] font-semibold leading-[1.04] tracking-[-0.035em] sm:text-[46px] lg:text-[50px]">
+            Build your next project
+            <br />
+            with Morocco&apos;s{" "}
+            <span className="relative inline-block">
+              <span className="relative z-10">top talent</span>
+              <span className="absolute inset-x-0 bottom-[1px] -z-0 h-[8px] rounded-full bg-accent/75" />
+            </span>
+          </h1>
 
-          <span className="text-zinc-600">
-            Build your dream team in Morocco
-          </span>
+          <p className="mt-6 max-w-[460px] text-[14px] leading-7 text-white/55">
+            Designers, developers, editors and marketers who work the way you
+            do. Find the person your project is missing, talk to them directly,
+            and start building.
+          </p>
+
+          <div className="mt-8 flex flex-wrap items-center gap-3">
+            <Link
+              to="/freelancers"
+              className="group inline-flex items-center gap-2 rounded-full bg-accent px-5 py-3 text-[13px] font-semibold text-ink-950 transition-all duration-300 hover:bg-accent-strong hover:shadow-[0_16px_40px_-16px_rgba(207,245,95,0.8)]"
+            >
+              Explore talents
+              <ArrowRight
+                size={15}
+                className="transition-transform duration-300 group-hover:translate-x-0.5"
+              />
+            </Link>
+
+            <Link
+              to="/add-project"
+              className="inline-flex items-center gap-2 rounded-full border border-white/15 px-5 py-3 text-[13px] font-medium text-white/80 transition-colors duration-300 hover:border-white/30 hover:text-white"
+            >
+              Post a project
+            </Link>
+          </div>
+
+          <div className="mt-10 flex items-center gap-6 border-t border-white/10 pt-6">
+            {stats.map((stat) => (
+              <div key={stat.label}>
+                <p className="text-[19px] font-semibold tracking-tight text-white">
+                  {stat.value}
+                </p>
+                <p className="mt-0.5 text-[11px] text-white/40">{stat.label}</p>
+              </div>
+            ))}
+
+            <div className="ml-auto hidden items-center gap-1.5 text-[11px] text-white/40 sm:flex">
+              <ShieldCheck size={13} className="text-accent/80" />
+              Verified profiles
+            </div>
+          </div>
         </div>
 
-        <h1 className="text-[42px] font-semibold leading-[1.08] tracking-[-2px] text-zinc-900 sm:text-[54px] md:text-[64px]">
-          Build your next project
-          <br />
+        <div className="relative">
+          <div className="relative h-[380px] w-full sm:h-[460px] lg:h-[520px]">
+            <Suspense
+              fallback={
+                <div className="flex h-full w-full items-center justify-center">
+                  <div className="size-40 rounded-full bg-[radial-gradient(circle_at_40%_35%,rgba(207,245,95,0.35),transparent_65%)] blur-2xl" />
+                </div>
+              }
+            >
+              <CollabScene />
+            </Suspense>
 
-          with Morocco's{" "}
-          <span className="relative inline-block">
-            <span className="relative z-10">top talent</span>
+            <FloatingTalent
+              name="Yassine Amrani"
+              role="UI/UX Designer"
+              initials="YA"
+              position="left-[2%] top-[12%]"
+              delay={0}
+            />
 
-            <span className="absolute bottom-[4px] left-0 right-0 -z-0 h-[16px] rotate-[-2deg] rounded-full bg-[#d9ff70] sm:h-[20px]" />
-          </span>
-        </h1>
+            <FloatingTalent
+              name="Sara El Idrissi"
+              role="Frontend Developer"
+              initials="SE"
+              position="right-[0%] top-[26%]"
+              delay={900}
+            />
 
-        <p className="mx-auto mt-5 max-w-[520px] text-[13px] leading-6 text-zinc-500">
-          Discover talented Moroccan freelancers and bring
-          your ideas to life with the right team.
-        </p>
+            <FloatingTalent
+              name="Imane Chraibi"
+              role="Motion Designer"
+              initials="IC"
+              position="left-[8%] bottom-[16%]"
+              delay={1600}
+            />
 
-        <Link
-          to="/freelancers"
-          className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#d9ff70] px-5 py-3 text-[12px] font-medium text-zinc-900 shadow-sm transition hover:bg-[#ccf45f] hover:shadow-md"
-        >
-          Explore talents
-          <ArrowRight size={14} />
-        </Link>
+            <FloatingTalent
+              name="Mehdi Alaoui"
+              role="Full-Stack Developer"
+              initials="MA"
+              position="right-[6%] bottom-[8%]"
+              delay={2400}
+            />
+          </div>
+        </div>
       </div>
 
-      {/* Morocco visual - OLD ONE, KEEP IT */}
-      <div className="relative mt-12 w-full max-w-[920px] flex-1">
-        <MoroccoVisual />
-
-        <FloatingTalent
-          name="Yassine Amrani"
-          role="UI/UX Designer"
-          rating="4.9"
-          initials="YA"
-          position="left-[8%] top-[17%]"
-          color="bg-violet-100"
-        />
-
-        <FloatingTalent
-          name="Omar Bennis"
-          role="Graphic Designer"
-          rating="4.8"
-          initials="OB"
-          position="left-[38%] top-[11%]"
-          color="bg-orange-100"
-        />
-
-        <FloatingTalent
-          name="Sara El Idrissi"
-          role="Frontend Developer"
-          rating="5.0"
-          initials="SE"
-          position="right-[8%] top-[17%]"
-          color="bg-emerald-100"
-        />
-
-        <FloatingTalent
-          name="Mehdi Alaoui"
-          role="Full Stack Developer"
-          rating="4.9"
-          initials="MA"
-          position="left-[22%] top-[48%]"
-          color="bg-sky-100"
-        />
-
-        <FloatingTalent
-          name="Imane Chraibi"
-          role="Content Designer"
-          rating="4.9"
-          initials="IC"
-          position="right-[24%] top-[48%]"
-          color="bg-pink-100"
-        />
+      <div className="relative border-t border-white/10">
+        <div className="shell flex flex-wrap items-center gap-x-8 gap-y-3 py-4 text-[11px] text-white/35">
+          <span>Design</span>
+          <span className="size-1 rounded-full bg-white/20" />
+          <span>Programming</span>
+          <span className="size-1 rounded-full bg-white/20" />
+          <span>Video &amp; Animation</span>
+          <span className="size-1 rounded-full bg-white/20" />
+          <span>Marketing</span>
+          <span className="size-1 rounded-full bg-white/20" />
+          <span>Copywriting</span>
+          <span className="ml-auto hidden sm:block">
+            Casablanca · Rabat · Marrakech · Azilal
+          </span>
+        </div>
       </div>
     </section>
   );

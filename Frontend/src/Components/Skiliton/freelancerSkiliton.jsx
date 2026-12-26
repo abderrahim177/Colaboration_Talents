@@ -1,64 +1,34 @@
-
 export default function FreelancerCardSkeleton() {
   return (
-    <article className="flex h-full animate-pulse flex-col rounded-2xl border border-zinc-200/90 bg-white p-4">
-
-      {/* Profile */}
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-2.5">
-
-          {/* Avatar */}
-          <div className="size-10 shrink-0 rounded-full bg-zinc-200" />
-
-          {/* Name & Title */}
-          <div className="min-w-0 flex-1 space-y-2">
-            <div className="h-3.5 w-24 rounded-md bg-zinc-200" />
-            <div className="h-3 w-32 rounded-md bg-zinc-100" />
-          </div>
-        </div>
-
-        {/* Rating */}
-        <div className="flex shrink-0 items-center gap-1">
-          <div className="size-3 rounded-full bg-zinc-200" />
-          <div className="h-3 w-8 rounded-md bg-zinc-100" />
+    <div className="rounded-[22px] border border-line bg-white p-5">
+      <div className="flex items-center gap-3">
+        <div className="skeleton size-11 rounded-2xl" />
+        <div className="flex-1 space-y-2">
+          <div className="skeleton h-3 w-1/2 rounded-full" />
+          <div className="skeleton h-2.5 w-1/3 rounded-full" />
         </div>
       </div>
 
-      {/* Service & Price */}
-      <div className="mt-4 flex items-center justify-between gap-2">
-        <div className="h-5 w-36 rounded-md bg-zinc-200" />
-        <div className="h-4 w-16 rounded-md bg-zinc-200" />
+      <div className="mt-6 flex items-center justify-between">
+        <div className="skeleton h-4 w-16 rounded-full" />
+        <div className="skeleton h-5 w-24 rounded-full" />
       </div>
 
-      {/* Info */}
-      <div className="mt-3 flex gap-1.5">
-        <div className="h-6 w-20 rounded-full bg-zinc-100" />
-        <div className="h-6 w-24 rounded-full bg-zinc-100" />
+      <div className="mt-5 space-y-2">
+        <div className="skeleton h-2.5 w-full rounded-full" />
+        <div className="skeleton h-2.5 w-4/5 rounded-full" />
       </div>
 
-      {/* Description */}
-      <div className="mt-3 min-h-[40px] space-y-2">
-        <div className="h-3 w-full rounded-md bg-zinc-100" />
-        <div className="h-3 w-4/5 rounded-md bg-zinc-100" />
+      <div className="mt-5 flex gap-2">
+        <div className="skeleton h-5 w-16 rounded-lg" />
+        <div className="skeleton h-5 w-20 rounded-lg" />
+        <div className="skeleton h-5 w-12 rounded-lg" />
       </div>
 
-      {/* Skills */}
-      <div className="mt-3 flex flex-wrap gap-1.5">
-        <div className="h-6 w-14 rounded-md bg-zinc-100" />
-        <div className="h-6 w-20 rounded-md bg-zinc-100" />
-        <div className="h-6 w-16 rounded-md bg-zinc-100" />
+      <div className="mt-5 flex items-center justify-between border-t border-line-soft pt-4">
+        <div className="skeleton h-2.5 w-24 rounded-full" />
+        <div className="skeleton h-7 w-24 rounded-full" />
       </div>
-
-      {/* Footer */}
-      <div className="mt-auto mt-4 flex items-center justify-between border-t border-zinc-100 pt-3">
-        <div className="flex items-center gap-1">
-          <div className="size-3 rounded-full bg-zinc-200" />
-          <div className="h-3 w-14 rounded-md bg-zinc-100" />
-        </div>
-
-        <div className="h-7 w-24 rounded-2xl bg-lime-100" />
-      </div>
-
-    </article>
+    </div>
   );
 }

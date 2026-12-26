@@ -1,19 +1,19 @@
 export default function AboutCard({ freelancer }) {
   return (
-    <section className="rounded-2xl shadow-sm shadow-gary-800 border border-zinc-200 bg-white p-5">
-
-      <div className="mb-4 flex items-center gap-2">
-        <div className="h-5 w-1 rounded-full bg-[#ccf45f]" />
-
-        <h2 className="text-base font-semibold text-zinc-900">
-          About Me
+    <section
+      id="about"
+      className="scroll-mt-28 rounded-[22px] border border-line bg-white p-6"
+    >
+      <div className="mb-4 flex items-center gap-2.5">
+        <span className="h-4 w-1 rounded-full bg-accent-strong" />
+        <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-ink-900">
+          About
         </h2>
       </div>
 
-      <p className="whitespace-pre-line text-sm leading-6 text-zinc-600">
+      <p className="whitespace-pre-line text-[13px] leading-7 text-ink-600">
         {freelancer.description}
       </p>
-
     </section>
   );
 }

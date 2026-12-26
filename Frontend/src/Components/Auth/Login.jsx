@@ -1,7 +1,6 @@
-
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Eye, EyeOff, GitBranch } from "lucide-react";
+import { Eye, EyeOff, GitBranch, LoaderCircle } from "lucide-react";
 import { loginSchema } from "../../Components/validation/loginSchema";
 
 function GoogleIcon() {
@@ -27,6 +26,13 @@ function GoogleIcon() {
   );
 }
 
+const fieldClass = (invalid) =>
+  `flex h-11 w-full rounded-xl border bg-white px-3.5 text-[13px] text-ink-900 outline-none transition-all duration-200 placeholder:text-ink-400 focus:ring-4 ${
+    invalid
+      ? "border-[#E4A3A3] focus:border-[#D98B8B] focus:ring-[#FBEDED]"
+      : "border-line focus:border-ink-400 focus:ring-ink-900/5"
+  }`;
+
 export default function LoginForm({
   onSubmit,
   onGoogle,
@@ -38,17 +44,12 @@ export default function LoginForm({
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [rememberMe, setRememberMe] = useState(false);
-
   const [errors, setErrors] = useState({});
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
+  const handleSubmit = (event) => {
+    event.preventDefault();
 
-    const result = loginSchema.safeParse({
-      email,
-      password,
-      rememberMe,
-    });
+    const result = loginSchema.safeParse({ email, password, rememberMe });
 
     if (!result.success) {
       const fieldErrors = result.error.flatten().fieldErrors;
@@ -66,40 +67,42 @@ export default function LoginForm({
   };
 
   return (
-    <div className="w-full max-w-[400px] space-y-6">
+    <div className="space-y-6">
+      <div>
+        <Link
+          to="/"
+          className="mb-6 inline-flex items-center gap-2 text-[13px] font-semibold text-ink-900 lg:hidden"
+        >
+          <span className="flex size-8 items-center justify-center rounded-lg bg-ink-900 text-[11px] text-accent">
+            C
+          </span>
+          CoLab
+        </Link>
 
-      {/* Backend Errors */}
+        <h1 className="text-[26px] font-semibold tracking-[-0.03em] text-ink-900">
+          Welcome back
+        </h1>
+
+        <p className="mt-1.5 text-[13px] text-ink-500">
+          Sign in to keep building with your collaborators.
+        </p>
+      </div>
+
       {error?.length > 0 && (
-        <div className="rounded-md border border-red-200 bg-red-50 py-2 px-3">
+        <div className="rounded-xl border border-[#F3D6D6] bg-[#FDF3F3] px-3.5 py-2.5">
           {error.map((message, index) => (
-            <p key={index} className="text-sm text-red-700 font-medium">
+            <p key={index} className="text-[12px] font-medium text-[#9B3B3B]">
               {message}
             </p>
           ))}
         </div>
       )}
 
-      {/* Heading */}
-      <div className="space-y-2 text-center">
-        <div className="mx-auto flex size-10 items-center justify-center rounded-xl bg-zinc-900 text-sm font-semibold text-white">
-          C
-        </div>
-
-        <h1 className="text-2xl font-semibold tracking-tight text-zinc-900">
-          Welcome back
-        </h1>
-
-        <p className="text-sm text-zinc-500">
-          Enter your credentials to access your account
-        </p>
-      </div>
-
-      {/* Social Login */}
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-2.5">
         <button
           type="button"
           onClick={() => onGoogle?.()}
-          className="flex h-10 items-center justify-center gap-2 rounded-lg border border-zinc-200 bg-white text-sm font-medium text-zinc-700 shadow-sm transition hover:bg-zinc-50 hover:border-zinc-300"
+          className="flex h-11 items-center justify-center gap-2 rounded-xl border border-line bg-white text-[12.5px] font-medium text-ink-700 transition-colors hover:border-ink-300 hover:bg-canvas"
         >
           <GoogleIcon />
           Google
@@ -108,34 +111,30 @@ export default function LoginForm({
         <button
           type="button"
           onClick={() => onGithub?.()}
-          className="flex h-10 items-center justify-center gap-2 rounded-lg border border-zinc-200 bg-white text-sm font-medium text-zinc-700 shadow-sm transition hover:bg-zinc-50 hover:border-zinc-300"
+          className="flex h-11 items-center justify-center gap-2 rounded-xl border border-line bg-white text-[12.5px] font-medium text-ink-700 transition-colors hover:border-ink-300 hover:bg-canvas"
         >
-          <GitBranch size={16} />
+          <GitBranch size={15} />
           GitHub
         </button>
       </div>
 
-      {/* Divider */}
       <div className="relative">
         <div className="absolute inset-0 flex items-center">
-          <div className="w-full border-t border-zinc-200" />
+          <div className="w-full border-t border-line" />
         </div>
 
         <div className="relative flex justify-center">
-          <span className="bg-white px-3 text-xs text-zinc-400">
-            Or continue with email
+          <span className="bg-white px-3 text-[11px] text-ink-400">
+            or continue with email
           </span>
         </div>
       </div>
 
-      {/* Form */}
       <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-
-        {/* Email */}
-        <div className="space-y-2">
+        <div className="space-y-1.5">
           <label
             htmlFor="login-email"
-            className="text-sm font-medium text-zinc-900"
+            className="text-[11.5px] font-semibold text-ink-700"
           >
             Email
           </label>
@@ -145,36 +144,31 @@ export default function LoginForm({
             type="email"
             placeholder="name@example.com"
             value={email}
-            onChange={(e) => {
-              setEmail(e.target.value);
+            onChange={(event) => {
+              setEmail(event.target.value);
               setErrors((prev) => ({ ...prev, email: undefined }));
             }}
             autoComplete="email"
-            className={`flex h-10 w-full rounded-lg border bg-white px-3 py-2 text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:ring-2 ${
-              errors.email
-                ? "border-red-400 focus:border-red-400 focus:ring-red-100"
-                : "border-zinc-200 focus:border-violet-400 focus:ring-violet-100"
-            }`}
+            className={fieldClass(Boolean(errors.email))}
           />
 
           {errors.email && (
-            <p className="text-xs text-red-600">{errors.email}</p>
+            <p className="text-[11px] text-[#B04545]">{errors.email}</p>
           )}
         </div>
 
-        {/* Password */}
-        <div className="space-y-2">
+        <div className="space-y-1.5">
           <div className="flex items-center justify-between">
             <label
               htmlFor="login-password"
-              className="text-sm font-medium text-zinc-900"
+              className="text-[11.5px] font-semibold text-ink-700"
             >
               Password
             </label>
 
             <Link
               to="/forgot-password"
-              className="text-xs font-medium text-violet-600 transition hover:text-violet-700 hover:underline"
+              className="text-[11px] font-medium text-ink-500 transition-colors hover:text-ink-900"
             >
               Forgot password?
             </Link>
@@ -186,80 +180,49 @@ export default function LoginForm({
               type={showPassword ? "text" : "password"}
               placeholder="Enter your password"
               value={password}
-              onChange={(e) => {
-                setPassword(e.target.value);
+              onChange={(event) => {
+                setPassword(event.target.value);
                 setErrors((prev) => ({ ...prev, password: undefined }));
               }}
               autoComplete="current-password"
-              className={`flex h-10 w-full rounded-lg border bg-white px-3 py-2 pr-10 text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:ring-2 ${
-                errors.password
-                  ? "border-red-400 focus:border-red-400 focus:ring-red-100"
-                  : "border-zinc-200 focus:border-violet-400 focus:ring-violet-100"
-              }`}
+              className={`${fieldClass(Boolean(errors.password))} pr-10`}
             />
 
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 transition hover:text-zinc-700"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-400 transition-colors hover:text-ink-700"
+              aria-label={showPassword ? "Hide password" : "Show password"}
             >
-              {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+              {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
             </button>
           </div>
 
           {errors.password && (
-            <p className="text-xs text-red-600">{errors.password}</p>
+            <p className="text-[11px] text-[#B04545]">{errors.password}</p>
           )}
         </div>
 
-        {/* Remember */}
-        <div className="flex items-center gap-2">
+        <label className="flex items-center gap-2 text-[12px] text-ink-500">
           <input
             id="remember-me"
             type="checkbox"
             checked={rememberMe}
-            onChange={(e) => setRememberMe(e.target.checked)}
-            className="size-4 rounded border-zinc-300 accent-violet-600"
+            onChange={(event) => setRememberMe(event.target.checked)}
+            className="size-4 rounded border-line accent-ink-900"
           />
+          Remember me
+        </label>
 
-          <label htmlFor="remember-me" className="text-sm text-zinc-500">
-            Remember me
-          </label>
-        </div>
-
-        {/* Submit */}
         <button
           type="submit"
           disabled={loading}
-          className={`w-full font-semibold py-3 rounded-xl text-xs transition-all shadow-md mt-2 cursor-pointer flex items-center justify-center gap-2 ${
-            loading
-              ? "bg-emerald-950/80 text-white/80 cursor-not-allowed shadow-none"
-              : "bg-emerald-800 hover:bg-emerald-900 active:scale-[0.99] text-white shadow-emerald-900/10"
-          }`}
+          className="mt-1 flex w-full items-center justify-center gap-2 rounded-xl bg-ink-900 py-3 text-[13px] font-semibold text-white transition-all duration-300 hover:bg-ink-800 disabled:opacity-70"
         >
           {loading ? (
             <>
-              <svg
-                className="animate-spin -ml-1 mr-2 h-4 w-4 text-white"
-                xmlns="http://www.w3.org/2000/svg"
-                fill="none"
-                viewBox="0 0 24 24"
-              >
-                <circle
-                  className="opacity-25"
-                  cx="12"
-                  cy="12"
-                  r="10"
-                  stroke="currentColor"
-                  strokeWidth="4"
-                />
-                <path
-                  className="opacity-75"
-                  fill="currentColor"
-                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                />
-              </svg>
-              <span>Sign in en cours ...</span>
+              <LoaderCircle size={15} className="animate-spin" />
+              Signing in...
             </>
           ) : (
             "Sign in"
@@ -267,12 +230,11 @@ export default function LoginForm({
         </button>
       </form>
 
-      {/* Footer */}
-      <p className="text-center text-sm text-zinc-500">
-        Don't have an account?{" "}
+      <p className="text-center text-[12.5px] text-ink-500">
+        Don&apos;t have an account?{" "}
         <Link
           to="/register"
-          className="font-medium text-violet-600 transition hover:text-violet-700 hover:underline"
+          className="font-semibold text-ink-900 underline decoration-line decoration-2 underline-offset-4 transition-colors hover:decoration-accent-strong"
         >
           Sign up
         </Link>
