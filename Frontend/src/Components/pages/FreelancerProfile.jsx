@@ -22,6 +22,9 @@ export default function FreelancerProfile() {
   const { t, lang } = useLang();
   const pageRef = useRef(null);
 
+  const incoming = location.state?.freelancerData;
+  const freelancer = incoming ? localizeProfile(incoming, lang) : null;
+
   usePageMotion(
     pageRef,
     (root) => {
@@ -75,8 +78,6 @@ export default function FreelancerProfile() {
   );
 
 
-  const incoming = location.state?.freelancerData;
-  const freelancer = incoming ? localizeProfile(incoming, lang) : null;
 
   if (!freelancer) {
     return (

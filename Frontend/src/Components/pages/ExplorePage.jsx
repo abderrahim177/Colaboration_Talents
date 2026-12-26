@@ -151,7 +151,7 @@ export default function ExplorePage() {
           duration: 0.6,
           delay: 0.12,
           ease: "power2.out",
-          clearProps: "all",
+          clearProps: "transform,opacity",
         });
 
         const meta = root.querySelector('[data-m="meta"]');
