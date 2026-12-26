@@ -51,7 +51,7 @@ export default function SaveFreelancerButton({
       className={`flex size-9 shrink-0 items-center justify-center rounded-xl border transition-all duration-300 disabled:opacity-50 ${
         isSaved
           ? "border-accent-strong bg-accent-soft text-[#4F6B12]"
-          : "border-line bg-white text-ink-400 hover:border-ink-300 hover:text-ink-700"
+          : "border-line bg-surface text-fg-subtle hover:border-fg-subtle hover:text-fg-soft"
       }`}
     >
       <Bookmark

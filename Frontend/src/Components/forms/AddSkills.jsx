@@ -16,28 +16,30 @@ import Header from "../layouts/Header";
 import Footer from "../layouts/Footer";
 import api, { authHeaders } from "../Api/axios";
 import { freelancerSchema } from "../validation/freelancerSchema";
+import { useLang } from "../../lib/i18n";
 
 const inputStyle =
-  "flex h-11 w-full rounded-xl border border-line bg-white px-3.5 text-[13px] text-ink-900 outline-none transition-all duration-200 placeholder:text-ink-400 focus:border-ink-400 focus:ring-4 focus:ring-ink-900/5";
+  "flex h-11 w-full rounded-xl border border-line bg-surface px-3.5 text-[13px] text-fg outline-none transition-all duration-200 placeholder:text-fg-subtle focus:border-ink-400 focus:ring-4 focus:ring-ink-900/5";
 
-const labelStyle = "mb-1.5 block text-[11.5px] font-semibold text-ink-700";
+const labelStyle = "mb-1.5 block text-[11.5px] font-semibold text-fg-soft";
 
 function SectionHeading({ icon: Icon, title, hint }) {
   return (
     <div className="mb-5 flex items-start gap-3">
-      <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-canvas text-ink-600">
+      <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-canvas text-fg-soft">
         <Icon size={14} />
       </span>
 
       <div>
-        <h3 className="text-[13.5px] font-semibold text-ink-900">{title}</h3>
-        {hint && <p className="mt-0.5 text-[11.5px] text-ink-400">{hint}</p>}
+        <h3 className="text-[13.5px] font-semibold text-fg">{title}</h3>
+        {hint && <p className="mt-0.5 text-[11.5px] text-fg-subtle">{hint}</p>}
       </div>
     </div>
   );
 }
 
 export default function AddFreelancerProfile() {
+  const { t } = useLang();
   const [skills, setSkills] = useState([]);
   const [skillInput, setSkillInput] = useState("");
   const [services, setServices] = useState([]);
@@ -138,10 +140,10 @@ export default function AddFreelancerProfile() {
       if (err.response?.status === 422) {
         setError(Object.values(err.response.data.errors).flat());
       } else if (err.response?.status === 500) {
-        setError(["Something went wrong. Please try again later."]);
+        setError([t("form.err500")]);
       } else {
         setError([
-          err.response?.data?.message || "An unexpected error occurred.",
+          err.response?.data?.message || t("form.errGeneric"),
         ]);
       }
     } finally {
@@ -165,22 +167,21 @@ export default function AddFreelancerProfile() {
 
       <main className="shell pb-20 pt-[104px]">
         <div className="max-w-[560px]">
-          <p className="eyebrow text-ink-400">Your profile</p>
+          <p className="eyebrow text-fg-subtle">{t("form.eyebrow")}</p>
 
-          <h1 className="mt-2.5 text-[32px] font-semibold leading-[1.08] tracking-[-0.035em] text-ink-900 sm:text-[40px]">
-            Show people what you can build
+          <h1 className="mt-2.5 text-[32px] font-semibold leading-[1.08] tracking-[-0.035em] text-fg sm:text-[40px]">
+            {t("form.title")}
           </h1>
 
-          <p className="mt-3 text-[13px] leading-6 text-ink-500">
-            This is what appears in the talent directory. The clearer your
-            skills and services, the easier it is to find you.
+          <p className="mt-3 text-[13px] leading-6 text-fg-muted">
+            {t("form.lead")}
           </p>
         </div>
 
         <div className="mt-10 grid gap-5 lg:grid-cols-[1.55fr_1fr]">
           <form
             onSubmit={handleSubmit}
-            className="rounded-[24px] border border-line bg-white"
+            className="rounded-[24px] border border-line bg-surface"
           >
             <div className="space-y-8 p-6 sm:p-7">
               {error && (
@@ -206,7 +207,7 @@ export default function AddFreelancerProfile() {
                 <div className="flex items-center gap-2 rounded-xl bg-accent-soft px-3.5 py-2.5">
                   <Check size={14} className="text-[#4F6B12]" />
                   <p className="text-[12px] font-medium text-[#4F6B12]">
-                    Profile saved. It is now visible in the talent directory.
+                    {t("form.saved")}
                   </p>
                 </div>
               )}
@@ -214,21 +215,21 @@ export default function AddFreelancerProfile() {
               <section>
                 <SectionHeading
                   icon={UserRound}
-                  title="Basics"
-                  hint="Who you are and what you do."
+                  title={t("form.basics")}
+                  hint={t("form.basicsHint")}
                 />
 
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>
                     <label className={labelStyle}>
-                      Professional title <span className="text-[#B04545]">*</span>
+                      {t("form.professionalTitle")} <span className="text-[#B04545]">*</span>
                     </label>
 
                     <input
                       name="title"
                       value={formData.title}
                       onChange={handleChange}
-                      placeholder="Full-Stack Developer"
+                      placeholder={t("form.titlePlaceholder")}
                       className={inputStyle}
                     />
 
@@ -236,19 +237,19 @@ export default function AddFreelancerProfile() {
                   </div>
 
                   <div>
-                    <label className={labelStyle}>Location</label>
+                    <label className={labelStyle}>{t("form.location")}</label>
 
                     <div className="relative">
                       <MapPin
                         size={14}
-                        className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-400"
+                        className="absolute left-3.5 top-1/2 -translate-y-1/2 text-fg-subtle"
                       />
 
                       <input
                         name="location"
                         value={formData.location}
                         onChange={handleChange}
-                        placeholder="Casablanca, Morocco"
+                        placeholder={t("form.locationPlaceholder")}
                         className={`${inputStyle} pl-9`}
                       />
                     </div>
@@ -257,12 +258,12 @@ export default function AddFreelancerProfile() {
                   </div>
 
                   <div>
-                    <label className={labelStyle}>Portfolio website</label>
+                    <label className={labelStyle}>{t("form.portfolio")}</label>
 
                     <div className="relative">
                       <Globe
                         size={14}
-                        className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-400"
+                        className="absolute left-3.5 top-1/2 -translate-y-1/2 text-fg-subtle"
                       />
 
                       <input
@@ -270,7 +271,7 @@ export default function AddFreelancerProfile() {
                         name="portfolio"
                         value={formData.portfolio}
                         onChange={handleChange}
-                        placeholder="https://yourportfolio.com"
+                        placeholder={t("form.portfolioPlaceholder")}
                         className={`${inputStyle} pl-9`}
                       />
                     </div>
@@ -280,7 +281,7 @@ export default function AddFreelancerProfile() {
 
                   <div>
                     <label className={labelStyle}>
-                      Category <span className="text-[#B04545]">*</span>
+                      {t("form.category")} <span className="text-[#B04545]">*</span>
                     </label>
 
                     <select
@@ -289,7 +290,7 @@ export default function AddFreelancerProfile() {
                       onChange={handleChange}
                       className={inputStyle}
                     >
-                      <option value="">Select a discipline</option>
+                      <option value="">{t("form.selectDiscipline")}</option>
                       <option value="Design">Design</option>
                       <option value="Programming">Programming</option>
                       <option value="Video & Animation">Video &amp; Animation</option>
@@ -301,21 +302,21 @@ export default function AddFreelancerProfile() {
                   </div>
 
                   <div className="sm:col-span-2">
-                    <label className={labelStyle}>About you</label>
+                    <label className={labelStyle}>{t("form.aboutYou")}</label>
 
                     <textarea
                       name="bio"
                       value={formData.bio}
                       onChange={handleChange}
-                      placeholder="Describe your experience, your expertise and what you bring to a project..."
+                      placeholder={t("form.aboutPlaceholder")}
                       rows={4}
                       maxLength={500}
-                      className="w-full resize-none rounded-xl border border-line bg-white px-3.5 py-3 text-[13px] text-ink-900 outline-none transition-all duration-200 placeholder:text-ink-400 focus:border-ink-400 focus:ring-4 focus:ring-ink-900/5"
+                      className="w-full resize-none rounded-xl border border-line bg-surface px-3.5 py-3 text-[13px] text-fg outline-none transition-all duration-200 placeholder:text-fg-subtle focus:border-ink-400 focus:ring-4 focus:ring-ink-900/5"
                     />
 
                     <div className="mt-1 flex justify-between">
                       <FieldError name="bio" />
-                      <p className="ml-auto text-[10.5px] tabular-nums text-ink-400">
+                      <p className="ml-auto text-[10.5px] tabular-nums text-fg-subtle">
                         {formData.bio.length}/500
                       </p>
                     </div>
@@ -328,14 +329,14 @@ export default function AddFreelancerProfile() {
               <section>
                 <SectionHeading
                   icon={Sparkles}
-                  title="Skills and services"
-                  hint="Skills are what you do. Services are what someone can hire."
+                  title={t("form.skillsServices")}
+                  hint={t("form.skillsHint")}
                 />
 
                 <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                   <div className="min-w-0">
                     <label className={labelStyle}>
-                      Skills <span className="text-[#B04545]">*</span>
+                      {t("form.skills")} <span className="text-[#B04545]">*</span>
                     </label>
 
                     <div className="flex gap-2">
@@ -348,22 +349,22 @@ export default function AddFreelancerProfile() {
                             addSkill();
                           }
                         }}
-                        placeholder="React, Laravel..."
+                        placeholder={t("form.skillsPlaceholder")}
                         className={`${inputStyle} min-w-0 flex-1`}
                       />
 
                       <button
                         type="button"
                         onClick={addSkill}
-                        className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-xl border border-line bg-white px-3 text-[12px] font-medium text-ink-700 transition-colors hover:border-ink-300 hover:bg-canvas"
+                        className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-xl border border-line bg-surface px-3 text-[12px] font-medium text-fg-soft transition-colors hover:border-fg-subtle hover:bg-canvas"
                       >
                         <Plus size={13} />
-                        Add
+                        {t("form.add")}
                       </button>
                     </div>
 
-                    <p className="mt-1.5 text-[10.5px] text-ink-400">
-                      Press Enter to add.
+                    <p className="mt-1.5 text-[10.5px] text-fg-subtle">
+                      {t("form.pressEnter")}
                     </p>
 
                     {skills.length > 0 && (
@@ -371,14 +372,14 @@ export default function AddFreelancerProfile() {
                         {skills.map((skill) => (
                           <span
                             key={skill}
-                            className="inline-flex items-center gap-1.5 rounded-full border border-line bg-canvas px-2.5 py-1 text-[11.5px] font-medium text-ink-700"
+                            className="inline-flex items-center gap-1.5 rounded-full border border-line bg-canvas px-2.5 py-1 text-[11.5px] font-medium text-fg-soft"
                           >
                             {skill}
 
                             <button
                               type="button"
                               onClick={() => removeSkill(skill)}
-                              className="text-ink-400 transition-colors hover:text-[#B04545]"
+                              className="text-fg-subtle transition-colors hover:text-[#B04545]"
                               aria-label={`Remove ${skill}`}
                             >
                               <X size={11} />
@@ -393,7 +394,7 @@ export default function AddFreelancerProfile() {
 
                   <div className="min-w-0">
                     <label className={labelStyle}>
-                      Services <span className="text-[#B04545]">*</span>
+                      {t("form.services")} <span className="text-[#B04545]">*</span>
                     </label>
 
                     <div className="flex gap-2">
@@ -406,22 +407,22 @@ export default function AddFreelancerProfile() {
                             addService();
                           }
                         }}
-                        placeholder="Web app development..."
+                        placeholder={t("form.servicesPlaceholder")}
                         className={`${inputStyle} min-w-0 flex-1`}
                       />
 
                       <button
                         type="button"
                         onClick={addService}
-                        className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-xl border border-line bg-white px-3 text-[12px] font-medium text-ink-700 transition-colors hover:border-ink-300 hover:bg-canvas"
+                        className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-xl border border-line bg-surface px-3 text-[12px] font-medium text-fg-soft transition-colors hover:border-fg-subtle hover:bg-canvas"
                       >
                         <Plus size={13} />
-                        Add
+                        {t("form.add")}
                       </button>
                     </div>
 
-                    <p className="mt-1.5 text-[10.5px] text-ink-400">
-                      Press Enter to add.
+                    <p className="mt-1.5 text-[10.5px] text-fg-subtle">
+                      {t("form.pressEnter")}
                     </p>
 
                     {services.length > 0 && (
@@ -429,14 +430,14 @@ export default function AddFreelancerProfile() {
                         {services.map((service) => (
                           <span
                             key={service}
-                            className="inline-flex items-center gap-1.5 rounded-full border border-line bg-canvas px-2.5 py-1 text-[11.5px] font-medium text-ink-700"
+                            className="inline-flex items-center gap-1.5 rounded-full border border-line bg-canvas px-2.5 py-1 text-[11.5px] font-medium text-fg-soft"
                           >
                             {service}
 
                             <button
                               type="button"
                               onClick={() => removeService(service)}
-                              className="text-ink-400 transition-colors hover:text-[#B04545]"
+                              className="text-fg-subtle transition-colors hover:text-[#B04545]"
                               aria-label={`Remove ${service}`}
                             >
                               <X size={11} />
@@ -456,14 +457,14 @@ export default function AddFreelancerProfile() {
               <section>
                 <SectionHeading
                   icon={BriefcaseBusiness}
-                  title="Working details"
-                  hint="How you work and what you charge."
+                  title={t("form.working")}
+                  hint={t("form.workingHint")}
                 />
 
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                   <div>
                     <label className={labelStyle}>
-                      Experience <span className="text-[#B04545]">*</span>
+                      {t("form.experience")} <span className="text-[#B04545]">*</span>
                     </label>
 
                     <select
@@ -472,11 +473,11 @@ export default function AddFreelancerProfile() {
                       onChange={handleChange}
                       className={inputStyle}
                     >
-                      <option value="">Select</option>
-                      <option value="Beginner">Beginner</option>
-                      <option value="Intermediate">Intermediate</option>
-                      <option value="Experienced">Experienced</option>
-                      <option value="Expert">Expert</option>
+                      <option value="">{t("form.select")}</option>
+                      <option value="Beginner">{t("form.beginner")}</option>
+                      <option value="Intermediate">{t("form.intermediate")}</option>
+                      <option value="Experienced">{t("form.experienced")}</option>
+                      <option value="Expert">{t("form.expert")}</option>
                     </select>
 
                     <FieldError name="experience" />
@@ -484,13 +485,13 @@ export default function AddFreelancerProfile() {
 
                   <div>
                     <label className={labelStyle}>
-                      Hourly rate (USD) <span className="text-[#B04545]">*</span>
+                      {t("form.hourlyRate")} <span className="text-[#B04545]">*</span>
                     </label>
 
                     <div className="relative">
                       <DollarSign
                         size={14}
-                        className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-400"
+                        className="absolute left-3.5 top-1/2 -translate-y-1/2 text-fg-subtle"
                       />
 
                       <input
@@ -509,7 +510,7 @@ export default function AddFreelancerProfile() {
 
                   <div>
                     <label className={labelStyle}>
-                      Availability <span className="text-[#B04545]">*</span>
+                      {t("form.availability")} <span className="text-[#B04545]">*</span>
                     </label>
 
                     <select
@@ -518,10 +519,10 @@ export default function AddFreelancerProfile() {
                       onChange={handleChange}
                       className={inputStyle}
                     >
-                      <option value="">Select</option>
-                      <option value="available">Available</option>
-                      <option value="part-time">Part-time</option>
-                      <option value="busy">Busy</option>
+                      <option value="">{t("form.select")}</option>
+                      <option value="available">{t("form.available")}</option>
+                      <option value="part-time">{t("form.partTime")}</option>
+                      <option value="busy">{t("form.busy")}</option>
                     </select>
 
                     <FieldError name="availability" />
@@ -531,57 +532,56 @@ export default function AddFreelancerProfile() {
             </div>
 
             <div className="flex flex-col-reverse items-stretch gap-3 rounded-b-[24px] border-t border-line bg-canvas/60 p-4 sm:flex-row sm:items-center sm:justify-between">
-              <p className="text-[11px] text-ink-400">
-                Your profile helps clients find your skills.
+              <p className="text-[11px] text-fg-subtle">
+                {t("form.footer")}
               </p>
 
               <button
                 type="submit"
                 disabled={loading}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-ink-900 px-5 py-2.5 text-[12.5px] font-semibold text-white transition-all duration-300 hover:bg-ink-800 disabled:opacity-70"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-strong px-5 py-2.5 text-[12.5px] font-semibold text-on-strong transition-all duration-300 hover:opacity-90 disabled:opacity-70"
               >
                 {loading ? (
                   <>
                     <LoaderCircle size={14} className="animate-spin" />
-                    Saving...
+                    {t("form.saving")}
                   </>
                 ) : (
-                  "Save profile"
+                  t("form.save")
                 )}
               </button>
             </div>
           </form>
 
           <aside className="lg:sticky lg:top-[100px] lg:h-fit">
-            <div className="rounded-[24px] border border-line bg-white p-5">
-              <p className="eyebrow text-ink-400">Live preview</p>
+            <div className="rounded-[24px] border border-line bg-surface p-5">
+              <p className="eyebrow text-fg-subtle">{t("form.preview")}</p>
 
               <div className="mt-4 rounded-2xl border border-line-soft bg-canvas/60 p-4">
                 <div className="flex items-center gap-3">
-                  <span className="flex size-10 items-center justify-center rounded-2xl bg-ink-900 text-[11px] font-semibold uppercase text-accent">
+                  <span className="flex size-10 items-center justify-center rounded-2xl bg-strong text-[11px] font-semibold uppercase text-accent">
                     {previewInitials || "CO"}
                   </span>
 
                   <div className="min-w-0">
-                    <p className="truncate text-[13px] font-semibold text-ink-900">
-                      {formData.title || "Your name here"}
+                    <p className="truncate text-[13px] font-semibold text-fg">
+                      {formData.title || t("form.previewName")}
                     </p>
-                    <p className="truncate text-[11.5px] text-ink-500">
-                      {formData.category || "Your discipline"}
+                    <p className="truncate text-[11.5px] text-fg-muted">
+                      {formData.category || t("form.previewDiscipline")}
                     </p>
                   </div>
                 </div>
 
-                <p className="mt-3 line-clamp-3 text-[11.5px] leading-6 text-ink-500">
-                  {formData.bio ||
-                    "Your bio appears here. Two or three sentences is enough to make people want to talk to you."}
+                <p className="mt-3 line-clamp-3 text-[11.5px] leading-6 text-fg-muted">
+                  {formData.bio || t("form.previewBio")}
                 </p>
 
                 <div className="mt-3 flex flex-wrap gap-1.5">
-                  {(skills.length ? skills : ["Your skills"]).slice(0, 4).map((skill) => (
+                  {(skills.length ? skills : [t("form.previewSkills")]).slice(0, 4).map((skill) => (
                     <span
                       key={skill}
-                      className="rounded-lg bg-white px-2 py-1 text-[10.5px] font-medium text-ink-600"
+                      className="rounded-lg bg-surface px-2 py-1 text-[10.5px] font-medium text-fg-soft"
                     >
                       {skill}
                     </span>
@@ -589,23 +589,23 @@ export default function AddFreelancerProfile() {
                 </div>
 
                 <div className="mt-4 flex items-center justify-between border-t border-line-soft pt-3">
-                  <span className="text-[11px] text-ink-400">
-                    {formData.location || "Morocco"}
+                  <span className="text-[11px] text-fg-subtle">
+                    {formData.location || t("common.morocco")}
                   </span>
 
-                  <span className="text-[12px] font-semibold text-ink-900">
+                  <span className="text-[12px] font-semibold text-fg">
                     {formData.hourlyRate ? `$${formData.hourlyRate}/hr` : "$—/hr"}
                   </span>
                 </div>
               </div>
 
-              <p className="mt-4 text-[11px] leading-6 text-ink-400">
-                Not sure what to write? Look at{" "}
+              <p className="mt-4 text-[11px] leading-6 text-fg-subtle">
+                {t("form.lookAt")}{" "}
                 <Link
                   to="/freelancers"
-                  className="font-medium text-ink-700 underline decoration-line decoration-2 underline-offset-4"
+                  className="font-medium text-fg-soft underline decoration-line decoration-2 underline-offset-4"
                 >
-                  how others present themselves
+                  {t("form.lookAtLink")}
                 </Link>
                 .
               </p>

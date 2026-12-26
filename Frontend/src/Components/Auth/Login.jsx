@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Eye, EyeOff, GitBranch, LoaderCircle } from "lucide-react";
 import { loginSchema } from "../../Components/validation/loginSchema";
+import { useLang } from "../../lib/i18n";
 
 function GoogleIcon() {
   return (
@@ -27,7 +28,7 @@ function GoogleIcon() {
 }
 
 const fieldClass = (invalid) =>
-  `flex h-11 w-full rounded-xl border bg-white px-3.5 text-[13px] text-ink-900 outline-none transition-all duration-200 placeholder:text-ink-400 focus:ring-4 ${
+  `flex h-11 w-full rounded-xl border bg-surface px-3.5 text-[13px] text-fg outline-none transition-all duration-200 placeholder:text-fg-subtle focus:ring-4 ${
     invalid
       ? "border-[#E4A3A3] focus:border-[#D98B8B] focus:ring-[#FBEDED]"
       : "border-line focus:border-ink-400 focus:ring-ink-900/5"
@@ -40,6 +41,7 @@ export default function LoginForm({
   loading,
   error = [],
 }) {
+  const { t } = useLang();
   const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -71,20 +73,20 @@ export default function LoginForm({
       <div>
         <Link
           to="/"
-          className="mb-6 inline-flex items-center gap-2 text-[13px] font-semibold text-ink-900 lg:hidden"
+          className="mb-6 inline-flex items-center gap-2 text-[13px] font-semibold text-fg lg:hidden"
         >
-          <span className="flex size-8 items-center justify-center rounded-lg bg-ink-900 text-[11px] text-accent">
+          <span className="flex size-8 items-center justify-center rounded-lg bg-strong text-[11px] text-accent">
             C
           </span>
           CoLab
         </Link>
 
-        <h1 className="text-[26px] font-semibold tracking-[-0.03em] text-ink-900">
-          Welcome back
+        <h1 className="text-[26px] font-semibold tracking-[-0.03em] text-fg">
+          {t("auth.welcome")}
         </h1>
 
-        <p className="mt-1.5 text-[13px] text-ink-500">
-          Sign in to keep building with your collaborators.
+        <p className="mt-1.5 text-[13px] text-fg-muted">
+          {t("auth.signInLead")}
         </p>
       </div>
 
@@ -102,19 +104,19 @@ export default function LoginForm({
         <button
           type="button"
           onClick={() => onGoogle?.()}
-          className="flex h-11 items-center justify-center gap-2 rounded-xl border border-line bg-white text-[12.5px] font-medium text-ink-700 transition-colors hover:border-ink-300 hover:bg-canvas"
+          className="flex h-11 items-center justify-center gap-2 rounded-xl border border-line bg-surface text-[12.5px] font-medium text-fg-soft transition-colors hover:border-fg-subtle hover:bg-canvas"
         >
           <GoogleIcon />
-          Google
+          {t("auth.google")}
         </button>
 
         <button
           type="button"
           onClick={() => onGithub?.()}
-          className="flex h-11 items-center justify-center gap-2 rounded-xl border border-line bg-white text-[12.5px] font-medium text-ink-700 transition-colors hover:border-ink-300 hover:bg-canvas"
+          className="flex h-11 items-center justify-center gap-2 rounded-xl border border-line bg-surface text-[12.5px] font-medium text-fg-soft transition-colors hover:border-fg-subtle hover:bg-canvas"
         >
           <GitBranch size={15} />
-          GitHub
+          {t("auth.github")}
         </button>
       </div>
 
@@ -124,8 +126,8 @@ export default function LoginForm({
         </div>
 
         <div className="relative flex justify-center">
-          <span className="bg-white px-3 text-[11px] text-ink-400">
-            or continue with email
+          <span className="bg-surface px-3 text-[11px] text-fg-subtle">
+            {t("auth.orEmail")}
           </span>
         </div>
       </div>
@@ -134,9 +136,9 @@ export default function LoginForm({
         <div className="space-y-1.5">
           <label
             htmlFor="login-email"
-            className="text-[11.5px] font-semibold text-ink-700"
+            className="text-[11.5px] font-semibold text-fg-soft"
           >
-            Email
+            {t("auth.email")}
           </label>
 
           <input
@@ -161,16 +163,16 @@ export default function LoginForm({
           <div className="flex items-center justify-between">
             <label
               htmlFor="login-password"
-              className="text-[11.5px] font-semibold text-ink-700"
+              className="text-[11.5px] font-semibold text-fg-soft"
             >
-              Password
+              {t("auth.password")}
             </label>
 
             <Link
               to="/forgot-password"
-              className="text-[11px] font-medium text-ink-500 transition-colors hover:text-ink-900"
+              className="text-[11px] font-medium text-fg-muted transition-colors hover:text-fg"
             >
-              Forgot password?
+              {t("auth.forgot")}
             </Link>
           </div>
 
@@ -191,7 +193,7 @@ export default function LoginForm({
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-400 transition-colors hover:text-ink-700"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-fg-subtle transition-colors hover:text-fg-soft"
               aria-label={showPassword ? "Hide password" : "Show password"}
             >
               {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
@@ -203,7 +205,7 @@ export default function LoginForm({
           )}
         </div>
 
-        <label className="flex items-center gap-2 text-[12px] text-ink-500">
+        <label className="flex items-center gap-2 text-[12px] text-fg-muted">
           <input
             id="remember-me"
             type="checkbox"
@@ -211,32 +213,32 @@ export default function LoginForm({
             onChange={(event) => setRememberMe(event.target.checked)}
             className="size-4 rounded border-line accent-ink-900"
           />
-          Remember me
+          {t("auth.remember")}
         </label>
 
         <button
           type="submit"
           disabled={loading}
-          className="mt-1 flex w-full items-center justify-center gap-2 rounded-xl bg-ink-900 py-3 text-[13px] font-semibold text-white transition-all duration-300 hover:bg-ink-800 disabled:opacity-70"
+          className="mt-1 flex w-full items-center justify-center gap-2 rounded-xl bg-strong py-3 text-[13px] font-semibold text-on-strong transition-all duration-300 hover:opacity-90 disabled:opacity-70"
         >
           {loading ? (
             <>
               <LoaderCircle size={15} className="animate-spin" />
-              Signing in...
+              {t("auth.signingIn")}
             </>
           ) : (
-            "Sign in"
+            t("auth.signIn")
           )}
         </button>
       </form>
 
-      <p className="text-center text-[12.5px] text-ink-500">
-        Don&apos;t have an account?{" "}
+      <p className="text-center text-[12.5px] text-fg-muted">
+        {t("auth.noAccount")}{" "}
         <Link
           to="/register"
-          className="font-semibold text-ink-900 underline decoration-line decoration-2 underline-offset-4 transition-colors hover:decoration-accent-strong"
+          className="font-semibold text-fg underline decoration-line decoration-2 underline-offset-4 transition-colors hover:decoration-accent-strong"
         >
-          Sign up
+          {t("auth.signUp")}
         </Link>
       </p>
     </div>

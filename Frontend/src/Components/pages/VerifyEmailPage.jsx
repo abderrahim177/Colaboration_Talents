@@ -2,9 +2,11 @@ import { useState } from "react";
 import { useNavigate, useLocation, Link } from "react-router-dom";
 import { ArrowRight, LoaderCircle, MailCheck } from "lucide-react";
 import api from "../Api/axios";
+import { useLang } from "../../lib/i18n";
 
 export default function VerifyEmailPage() {
   const navigate = useNavigate();
+  const { t } = useLang();
   const location = useLocation();
 
   const email = location.state?.email || "";
@@ -21,7 +23,7 @@ export default function VerifyEmailPage() {
     setSuccess("");
 
     if (!/^\d{6}$/.test(code)) {
-      setError("Enter a valid 6-digit code.");
+      setError(t("verify.invalidCode"));
       return;
     }
 
@@ -34,7 +36,7 @@ export default function VerifyEmailPage() {
 
       navigate("/");
     } catch (err) {
-      setError(err.response?.data?.message || "Verification failed. Try again.");
+      setError(err.response?.data?.message || t("verify.failed"));
     } finally {
       setLoading(false);
     }
@@ -51,7 +53,7 @@ export default function VerifyEmailPage() {
 
       setSuccess(response.data.message);
     } catch (err) {
-      setError(err.response?.data?.message || "Unable to resend the code.");
+      setError(err.response?.data?.message || t("verify.resendFailed"));
     } finally {
       setResending(false);
     }
@@ -60,16 +62,16 @@ export default function VerifyEmailPage() {
   if (!email) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-canvas px-5">
-        <div className="w-full max-w-sm rounded-[24px] border border-line bg-white p-8 text-center">
-          <p className="text-[13px] text-ink-600">
-            No email found. Please register again.
+        <div className="w-full max-w-sm rounded-[24px] border border-line bg-surface p-8 text-center">
+          <p className="text-[13px] text-fg-soft">
+            {t("verify.noEmail")}
           </p>
 
           <Link
             to="/register"
-            className="mt-4 inline-flex rounded-full bg-ink-900 px-5 py-2.5 text-[12.5px] font-medium text-white"
+            className="mt-4 inline-flex rounded-full bg-strong px-5 py-2.5 text-[12.5px] font-medium text-on-strong"
           >
-            Create an account
+            {t("verify.createAccount")}
           </Link>
         </div>
       </div>
@@ -80,25 +82,24 @@ export default function VerifyEmailPage() {
     <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-canvas px-5 py-16">
       <div className="pointer-events-none absolute inset-0 dot-grid opacity-40" />
 
-      <div className="relative w-full max-w-[420px] rounded-[26px] border border-line bg-white p-8 shadow-[0_40px_80px_-60px_rgba(13,18,16,0.6)]">
+      <div className="relative w-full max-w-[420px] rounded-[26px] border border-line bg-surface p-8 shadow-[0_40px_80px_-60px_rgba(13,18,16,0.6)]">
         <span className="flex size-11 items-center justify-center rounded-2xl bg-accent-soft text-[#4F6B12]">
           <MailCheck size={19} />
         </span>
 
-        <h1 className="mt-5 text-[24px] font-semibold tracking-[-0.03em] text-ink-900">
-          Check your email
+        <h1 className="mt-5 text-[24px] font-semibold tracking-[-0.03em] text-fg">
+          {t("verify.title")}
         </h1>
 
-        <p className="mt-2 text-[12.5px] leading-6 text-ink-500">
-          We sent a 6-digit code to{" "}
-          <span className="font-medium text-ink-800">{email}</span>. It expires
-          in 5 minutes.
+        <p className="mt-2 text-[12.5px] leading-6 text-fg-muted">
+          {t("verify.lead")}{" "}
+          <span className="font-medium text-fg">{email}</span>. {t("verify.lead2")}
         </p>
 
         <form onSubmit={handleVerify} className="mt-6 space-y-4">
           <div>
-            <label className="mb-2 block text-[11.5px] font-semibold text-ink-700">
-              Verification code
+            <label className="mb-2 block text-[11.5px] font-semibold text-fg-soft">
+              {t("verify.code")}
             </label>
 
             <input
@@ -108,7 +109,7 @@ export default function VerifyEmailPage() {
               value={code}
               onChange={(event) => setCode(event.target.value.replace(/\D/g, ""))}
               placeholder="000000"
-              className="w-full rounded-xl border border-line bg-white px-4 py-3.5 text-center text-[22px] font-semibold tracking-[0.5em] text-ink-900 outline-none transition-all duration-200 placeholder:text-ink-300 focus:border-ink-400 focus:ring-4 focus:ring-ink-900/5"
+              className="w-full rounded-xl border border-line bg-surface px-4 py-3.5 text-center text-[22px] font-semibold tracking-[0.5em] text-fg outline-none transition-all duration-200 placeholder:text-fg-subtle focus:border-ink-400 focus:ring-4 focus:ring-ink-900/5"
             />
           </div>
 
@@ -127,16 +128,16 @@ export default function VerifyEmailPage() {
           <button
             type="submit"
             disabled={loading || code.length !== 6}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-ink-900 py-3 text-[13px] font-semibold text-white transition-all duration-300 hover:bg-ink-800 disabled:opacity-50"
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-strong py-3 text-[13px] font-semibold text-on-strong transition-all duration-300 hover:opacity-90 disabled:opacity-50"
           >
             {loading ? (
               <>
                 <LoaderCircle size={15} className="animate-spin" />
-                Verifying...
+                {t("verify.verifying")}
               </>
             ) : (
               <>
-                Verify email
+                {t("verify.verify")}
                 <ArrowRight size={14} />
               </>
             )}
@@ -148,9 +149,9 @@ export default function VerifyEmailPage() {
             type="button"
             onClick={handleResend}
             disabled={resending}
-            className="text-[12px] font-medium text-ink-600 underline decoration-line decoration-2 underline-offset-4 transition-colors hover:text-ink-900 hover:decoration-accent-strong disabled:opacity-50"
+            className="text-[12px] font-medium text-fg-soft underline decoration-line decoration-2 underline-offset-4 transition-colors hover:text-fg hover:decoration-accent-strong disabled:opacity-50"
           >
-            {resending ? "Sending..." : "Resend code"}
+            {resending ? t("verify.sending") : t("verify.resend")}
           </button>
         </div>
       </div>

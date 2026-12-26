@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Eye, EyeOff, GitBranch, LoaderCircle } from "lucide-react";
 import { registerSchema } from "../validation/registerSchema";
+import { useLang } from "../../lib/i18n";
 
 function GoogleIcon() {
   return (
@@ -27,7 +28,7 @@ function GoogleIcon() {
 }
 
 const fieldClass = (invalid) =>
-  `flex h-11 w-full rounded-xl border bg-white px-3.5 text-[13px] text-ink-900 outline-none transition-all duration-200 placeholder:text-ink-400 focus:ring-4 ${
+  `flex h-11 w-full rounded-xl border bg-surface px-3.5 text-[13px] text-fg outline-none transition-all duration-200 placeholder:text-fg-subtle focus:ring-4 ${
     invalid
       ? "border-[#E4A3A3] focus:border-[#D98B8B] focus:ring-[#FBEDED]"
       : "border-line focus:border-ink-400 focus:ring-ink-900/5"
@@ -40,6 +41,7 @@ export default function RegisterForm({
   loading,
   error = [],
 }) {
+  const { t } = useLang();
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [name, setName] = useState("");
@@ -86,20 +88,20 @@ export default function RegisterForm({
       <div>
         <Link
           to="/"
-          className="mb-6 inline-flex items-center gap-2 text-[13px] font-semibold text-ink-900 lg:hidden"
+          className="mb-6 inline-flex items-center gap-2 text-[13px] font-semibold text-fg lg:hidden"
         >
-          <span className="flex size-8 items-center justify-center rounded-lg bg-ink-900 text-[11px] text-accent">
+          <span className="flex size-8 items-center justify-center rounded-lg bg-strong text-[11px] text-accent">
             C
           </span>
           CoLab
         </Link>
 
-        <h1 className="text-[26px] font-semibold tracking-[-0.03em] text-ink-900">
-          Create your account
+        <h1 className="text-[26px] font-semibold tracking-[-0.03em] text-fg">
+          {t("auth.create")}
         </h1>
 
-        <p className="mt-1.5 text-[13px] text-ink-500">
-          Join CoLab and start working with talented people.
+        <p className="mt-1.5 text-[13px] text-fg-muted">
+          {t("auth.createLead")}
         </p>
       </div>
 
@@ -117,19 +119,19 @@ export default function RegisterForm({
         <button
           type="button"
           onClick={() => onGoogle?.()}
-          className="flex h-11 items-center justify-center gap-2 rounded-xl border border-line bg-white text-[12.5px] font-medium text-ink-700 transition-colors hover:border-ink-300 hover:bg-canvas"
+          className="flex h-11 items-center justify-center gap-2 rounded-xl border border-line bg-surface text-[12.5px] font-medium text-fg-soft transition-colors hover:border-fg-subtle hover:bg-canvas"
         >
           <GoogleIcon />
-          Google
+          {t("auth.google")}
         </button>
 
         <button
           type="button"
           onClick={() => onGithub?.()}
-          className="flex h-11 items-center justify-center gap-2 rounded-xl border border-line bg-white text-[12.5px] font-medium text-ink-700 transition-colors hover:border-ink-300 hover:bg-canvas"
+          className="flex h-11 items-center justify-center gap-2 rounded-xl border border-line bg-surface text-[12.5px] font-medium text-fg-soft transition-colors hover:border-fg-subtle hover:bg-canvas"
         >
           <GitBranch size={15} />
-          GitHub
+          {t("auth.github")}
         </button>
       </div>
 
@@ -139,8 +141,8 @@ export default function RegisterForm({
         </div>
 
         <div className="relative flex justify-center">
-          <span className="bg-white px-3 text-[11px] text-ink-400">
-            or register with email
+          <span className="bg-surface px-3 text-[11px] text-fg-subtle">
+            {t("auth.orRegister")}
           </span>
         </div>
       </div>
@@ -149,9 +151,9 @@ export default function RegisterForm({
         <div className="space-y-1.5">
           <label
             htmlFor="register-name"
-            className="text-[11.5px] font-semibold text-ink-700"
+            className="text-[11.5px] font-semibold text-fg-soft"
           >
-            Full name
+            {t("auth.fullName")}
           </label>
 
           <input
@@ -175,9 +177,9 @@ export default function RegisterForm({
         <div className="space-y-1.5">
           <label
             htmlFor="register-email"
-            className="text-[11.5px] font-semibold text-ink-700"
+            className="text-[11.5px] font-semibold text-fg-soft"
           >
-            Email
+            {t("auth.email")}
           </label>
 
           <input
@@ -201,9 +203,9 @@ export default function RegisterForm({
         <div className="space-y-1.5">
           <label
             htmlFor="register-password"
-            className="text-[11.5px] font-semibold text-ink-700"
+            className="text-[11.5px] font-semibold text-fg-soft"
           >
-            Password
+            {t("auth.password")}
           </label>
 
           <div className="relative">
@@ -223,15 +225,15 @@ export default function RegisterForm({
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-400 transition-colors hover:text-ink-700"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-fg-subtle transition-colors hover:text-fg-soft"
               aria-label={showPassword ? "Hide password" : "Show password"}
             >
               {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
             </button>
           </div>
 
-          <p className="text-[10.5px] text-ink-400">
-            At least 8 characters.
+          <p className="text-[10.5px] text-fg-subtle">
+            {t("auth.atLeast8")}
           </p>
 
           {errors.password && (
@@ -242,9 +244,9 @@ export default function RegisterForm({
         <div className="space-y-1.5">
           <label
             htmlFor="register-confirm-password"
-            className="text-[11.5px] font-semibold text-ink-700"
+            className="text-[11.5px] font-semibold text-fg-soft"
           >
-            Confirm password
+            {t("auth.confirmPassword")}
           </label>
 
           <div className="relative">
@@ -264,7 +266,7 @@ export default function RegisterForm({
             <button
               type="button"
               onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-400 transition-colors hover:text-ink-700"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-fg-subtle transition-colors hover:text-fg-soft"
               aria-label={
                 showConfirmPassword ? "Hide password" : "Show password"
               }
@@ -283,26 +285,26 @@ export default function RegisterForm({
         <button
           type="submit"
           disabled={loading}
-          className="mt-1 flex w-full items-center justify-center gap-2 rounded-xl bg-ink-900 py-3 text-[13px] font-semibold text-white transition-all duration-300 hover:bg-ink-800 disabled:opacity-70"
+          className="mt-1 flex w-full items-center justify-center gap-2 rounded-xl bg-strong py-3 text-[13px] font-semibold text-on-strong transition-all duration-300 hover:opacity-90 disabled:opacity-70"
         >
           {loading ? (
             <>
               <LoaderCircle size={15} className="animate-spin" />
-              Creating account...
+              {t("auth.creating")}
             </>
           ) : (
-            "Create my account"
+            t("auth.createBtn")
           )}
         </button>
       </form>
 
-      <p className="text-center text-[12.5px] text-ink-500">
-        Already have an account?{" "}
+      <p className="text-center text-[12.5px] text-fg-muted">
+        {t("auth.haveAccount")}{" "}
         <Link
           to="/login"
-          className="font-semibold text-ink-900 underline decoration-line decoration-2 underline-offset-4 transition-colors hover:decoration-accent-strong"
+          className="font-semibold text-fg underline decoration-line decoration-2 underline-offset-4 transition-colors hover:decoration-accent-strong"
         >
-          Sign in
+          {t("auth.signIn")}
         </Link>
       </p>
     </div>

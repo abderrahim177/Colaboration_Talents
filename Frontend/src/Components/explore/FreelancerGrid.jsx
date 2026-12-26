@@ -1,8 +1,10 @@
 import FreelancerCard from "./FreelancerCard";
 import FreelancerCardSkeleton from "../Skiliton/freelancerSkiliton";
-import Reveal from "../ui/Reveal";
+import { useLang } from "../../lib/i18n";
 
 export default function FreelancerGrid({ freelancers, loading, currentUser }) {
+  const { t } = useLang();
+
   if (loading) {
     return (
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -15,25 +17,28 @@ export default function FreelancerGrid({ freelancers, loading, currentUser }) {
 
   if (!freelancers.length) {
     return (
-      <div className="rounded-[22px] border border-dashed border-line bg-canvas/50 py-20 text-center">
-        <p className="text-[14px] font-semibold text-ink-900">
-          No talent matches that yet
-        </p>
+      <div className="rounded-[22px] border border-dashed border-line bg-canvas/60 py-20 text-center">
+        <p className="text-[14px] font-semibold text-fg">{t("explore.empty")}</p>
 
-        <p className="mx-auto mt-1.5 max-w-[320px] text-[12px] leading-6 text-ink-500">
-          Try another discipline, or clear the search to see everyone on the
-          platform.
+        <p className="mx-auto mt-1.5 max-w-[320px] text-[12px] leading-6 text-fg-muted">
+          {t("explore.emptyBody")}
         </p>
       </div>
     );
   }
 
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+    <div
+      data-m="grid"
+      className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3"
+    >
       {freelancers.map((freelancer, index) => (
-        <Reveal key={freelancer.id} delay={Math.min(index * 60, 360)}>
-          <FreelancerCard freelancer={freelancer} currentUser={currentUser} />
-        </Reveal>
+        <FreelancerCard
+          key={freelancer.id}
+          freelancer={freelancer}
+          currentUser={currentUser}
+          index={index}
+        />
       ))}
     </div>
   );

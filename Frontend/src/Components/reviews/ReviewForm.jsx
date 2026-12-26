@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { Star, Send, LoaderCircle } from "lucide-react";
 import api, { authHeaders } from "../Api/axios";
+import { useLang } from "../../lib/i18n";
 
 export default function ReviewForm({ freelancerProfileId, onReviewAdded }) {
+  const { t } = useLang();
   const [rating, setRating] = useState(0);
   const [hoverRating, setHoverRating] = useState(0);
   const [comment, setComment] = useState("");
@@ -16,12 +18,12 @@ export default function ReviewForm({ freelancerProfileId, onReviewAdded }) {
     setSuccess("");
 
     if (rating === 0) {
-      setError("Please select a rating.");
+      setError(t("profile.selectRating"));
       return;
     }
 
     if (!comment.trim()) {
-      setError("Please write your review.");
+      setError(t("profile.writeComment"));
       return;
     }
 
@@ -38,7 +40,7 @@ export default function ReviewForm({ freelancerProfileId, onReviewAdded }) {
         { headers: authHeaders() }
       );
 
-      setSuccess("Your review has been submitted successfully!");
+      setSuccess(t("profile.reviewOk"));
       setRating(0);
       setComment("");
 
@@ -48,7 +50,7 @@ export default function ReviewForm({ freelancerProfileId, onReviewAdded }) {
 
       setError(
         err.response?.data?.message ||
-          "Something went wrong. Please try again."
+          t("profile.reviewErr")
       );
     } finally {
       setLoading(false);
@@ -56,18 +58,18 @@ export default function ReviewForm({ freelancerProfileId, onReviewAdded }) {
   };
 
   return (
-    <section className="rounded-[22px] border border-line bg-white p-6">
-      <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-ink-900">
-        Write a review
+    <section className="rounded-[22px] border border-line bg-surface p-6">
+      <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-fg">
+        {t("profile.writeReview")}
       </h2>
-      <p className="mt-1 text-[12px] text-ink-500">
-        Share your experience working with this person.
+      <p className="mt-1 text-[12px] text-fg-muted">
+        {t("profile.reviewLead")}
       </p>
 
       <form onSubmit={handleSubmit} className="mt-5 space-y-4">
         <div>
-          <label className="mb-2 block text-[11px] font-semibold text-ink-700">
-            Your rating
+          <label className="mb-2 block text-[11px] font-semibold text-fg-soft">
+            {t("profile.rating")}
           </label>
 
           <div className="flex items-center gap-1">
@@ -92,8 +94,8 @@ export default function ReviewForm({ freelancerProfileId, onReviewAdded }) {
               </button>
             ))}
 
-            <span className="ml-2 text-[11px] text-ink-400">
-              {rating > 0 ? `${rating}/5` : "Select"}
+            <span className="ml-2 text-[11px] text-fg-subtle">
+              {rating > 0 ? `${rating}/5` : t("profile.select")}
             </span>
           </div>
         </div>
@@ -101,9 +103,9 @@ export default function ReviewForm({ freelancerProfileId, onReviewAdded }) {
         <div>
           <label
             htmlFor="review-comment"
-            className="mb-2 block text-[11px] font-semibold text-ink-700"
+            className="mb-2 block text-[11px] font-semibold text-fg-soft"
           >
-            Your feedback
+            {t("profile.feedback")}
           </label>
 
           <textarea
@@ -112,11 +114,11 @@ export default function ReviewForm({ freelancerProfileId, onReviewAdded }) {
             value={comment}
             onChange={(event) => setComment(event.target.value)}
             maxLength={1000}
-            placeholder="Tell others about your experience..."
-            className="w-full resize-none rounded-xl border border-line bg-canvas/60 px-3.5 py-3 text-[12.5px] text-ink-800 outline-none transition-all duration-200 placeholder:text-ink-400 focus:border-ink-400 focus:bg-white focus:ring-4 focus:ring-ink-900/5"
+            placeholder={t("profile.feedbackPlaceholder")}
+            className="w-full resize-none rounded-xl border border-line bg-canvas/60 px-3.5 py-3 text-[12.5px] text-fg outline-none transition-all duration-200 placeholder:text-fg-subtle focus:border-ink-400 focus:bg-surface focus:ring-4 focus:ring-ink-900/5"
           />
 
-          <p className="mt-1 text-right text-[10.5px] tabular-nums text-ink-400">
+          <p className="mt-1 text-right text-[10.5px] tabular-nums text-fg-subtle">
             {comment.length}/1000
           </p>
         </div>
@@ -136,17 +138,17 @@ export default function ReviewForm({ freelancerProfileId, onReviewAdded }) {
         <button
           type="submit"
           disabled={loading}
-          className="flex w-full items-center justify-center gap-2 rounded-xl bg-ink-900 px-5 py-2.5 text-[12px] font-semibold text-white transition-colors hover:bg-ink-800 disabled:opacity-60"
+          className="flex w-full items-center justify-center gap-2 rounded-xl bg-strong px-5 py-2.5 text-[12px] font-semibold text-on-strong transition-colors hover:opacity-90 disabled:opacity-60"
         >
           {loading ? (
             <>
               <LoaderCircle size={14} className="animate-spin" />
-              Submitting...
+              {t("profile.submitting")}
             </>
           ) : (
             <>
               <Send size={13} className="text-accent" />
-              Submit review
+              {t("profile.submit")}
             </>
           )}
         </button>

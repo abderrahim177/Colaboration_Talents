@@ -1,12 +1,15 @@
+import { useLang } from "../../lib/i18n";
+
 export default function SkillsCard({ freelancer }) {
+  const { t } = useLang();
   const skills = Array.isArray(freelancer.skills) ? freelancer.skills : [];
 
   return (
-    <section className="rounded-[22px] border border-line bg-white p-6">
+    <section className="rounded-[22px] border border-line bg-surface p-6">
       <div className="mb-4 flex items-center gap-2.5">
         <span className="h-4 w-1 rounded-full bg-accent-strong" />
-        <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-ink-900">
-          Skills
+        <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-fg">
+          {t("profile.skills")}
         </h2>
       </div>
 
@@ -14,7 +17,7 @@ export default function SkillsCard({ freelancer }) {
         {skills.map((skill, index) => (
           <span
             key={`${skill}-${index}`}
-            className="rounded-full border border-line bg-canvas px-3 py-1.5 text-[11.5px] font-medium text-ink-700 transition-colors duration-200 hover:border-ink-300 hover:bg-white"
+            className="rounded-full border border-line bg-canvas px-3 py-1.5 text-[11.5px] font-medium text-fg-soft transition-colors duration-200 hover:border-fg-subtle hover:bg-surface"
           >
             {skill}
           </span>

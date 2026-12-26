@@ -1,20 +1,25 @@
 import { Link, NavLink } from "react-router-dom";
-import { ArrowUpRight, Menu, X } from "lucide-react";
+import { ArrowUpRight, Menu, X, Moon, Sun } from "lucide-react";
 import { useEffect, useState } from "react";
 import UserDropdown from "./UserDropDown";
 import { me } from "../services/authService";
+import { useTheme } from "../../lib/theme";
+import { useLang } from "../../lib/i18n";
 
-const navLinks = [
-  { name: "Home", path: "/" },
-  { name: "Find talent", path: "/freelancers" },
-  { name: "Post a project", path: "/add-project" },
-];
-
-export default function Header({ theme = "light" }) {
+export default function Header({ theme: variant = "light" }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+
+  const { theme, toggle } = useTheme();
+  const { t, lang, setLang } = useLang();
+
+  const navLinks = [
+    { name: t("nav.home"), path: "/" },
+    { name: t("nav.findTalent"), path: "/freelancers" },
+    { name: t("nav.postProject"), path: "/add-project" },
+  ];
 
   useEffect(() => {
     const getUser = async () => {
@@ -46,26 +51,71 @@ export default function Header({ theme = "light" }) {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const dark = theme === "dark";
+  const dark = variant === "dark" && !scrolled;
+
+  const controls = (
+    <div className="flex items-center gap-1.5">
+      <button
+        type="button"
+        onClick={toggle}
+        aria-label={t("theme.toggle")}
+        title={theme === "dark" ? t("theme.light") : t("theme.dark")}
+        className={`flex size-8 items-center justify-center rounded-full border transition-colors ${
+          dark
+            ? "border-white/15 text-white/70 hover:border-white/30 hover:text-white"
+            : "border-line text-fg-muted hover:border-fg-subtle hover:text-fg"
+        }`}
+      >
+        {theme === "dark" ? <Sun size={14} /> : <Moon size={14} />}
+      </button>
+
+      <div
+        className={`flex items-center rounded-full border p-0.5 ${
+          dark ? "border-white/15" : "border-line"
+        }`}
+        role="group"
+        aria-label={t("lang.switch")}
+      >
+        {["en", "ar"].map((code) => (
+          <button
+            key={code}
+            type="button"
+            onClick={() => setLang(code)}
+            className={`rounded-full px-2 py-1 text-[10.5px] font-semibold uppercase tracking-wide transition-colors ${
+              lang === code
+                ? dark
+                  ? "bg-white text-ink-950"
+                  : "bg-strong text-on-strong"
+                : dark
+                  ? "text-white/50 hover:text-white"
+                  : "text-fg-subtle hover:text-fg"
+            }`}
+          >
+            {code}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
 
   return (
     <header className="fixed inset-x-0 top-0 z-50">
       <div
         className={`border-b transition-all duration-300 ${
-          dark
+          variant === "dark"
             ? scrolled
-              ? "border-white/10 bg-ink-950/85 backdrop-blur-xl"
+              ? "border-line bg-page/85 backdrop-blur-xl"
               : "border-transparent bg-transparent"
             : scrolled
-              ? "border-line/80 bg-white/85 backdrop-blur-xl"
-              : "border-transparent bg-white/60 backdrop-blur-md"
+              ? "border-line/80 bg-page/85 backdrop-blur-xl"
+              : "border-transparent bg-page/60 backdrop-blur-md"
         }`}
       >
-        <div className="shell flex h-[72px] items-center justify-between gap-4">
+        <div className="shell flex h-[72px] items-center justify-between gap-3">
           <Link to="/" className="group flex items-center gap-2.5">
             <span
               className={`relative flex size-9 items-center justify-center rounded-xl text-[13px] font-semibold transition-transform duration-300 group-hover:-rotate-6 ${
-                dark ? "bg-accent text-ink-950" : "bg-ink-900 text-accent"
+                dark ? "bg-accent text-accent-ink" : "bg-strong text-on-strong"
               }`}
             >
               C
@@ -77,7 +127,7 @@ export default function Header({ theme = "light" }) {
             </span>
             <span
               className={`text-[19px] font-semibold tracking-[-0.02em] ${
-                dark ? "text-white" : "text-ink-900"
+                dark ? "text-white" : "text-fg"
               }`}
             >
               CoLab
@@ -86,22 +136,22 @@ export default function Header({ theme = "light" }) {
 
           <nav
             className={`hidden items-center gap-1 rounded-full border p-1 md:flex ${
-              dark ? "border-white/12 bg-white/[0.06]" : "border-line/70 bg-white/70"
+              dark ? "border-white/12 bg-white/[0.06]" : "border-line/70 bg-surface/70"
             }`}
           >
             {navLinks.map((link) => (
               <NavLink
-                key={link.name}
+                key={link.path}
                 to={link.path}
                 className={({ isActive }) =>
                   `relative rounded-full px-3.5 py-1.5 text-[13px] transition-colors duration-200 ${
                     isActive
                       ? dark
                         ? "bg-white font-medium text-ink-950"
-                        : "bg-ink-900 font-medium text-white"
+                        : "bg-strong font-medium text-on-strong"
                       : dark
                         ? "text-white/60 hover:text-white"
-                        : "text-ink-500 hover:text-ink-900"
+                        : "text-fg-muted hover:text-fg"
                   }`
                 }
               >
@@ -111,31 +161,33 @@ export default function Header({ theme = "light" }) {
           </nav>
 
           <div className="flex items-center gap-2">
+            <div className="hidden sm:block">{controls}</div>
+
             {!loading &&
               (user ? (
                 <UserDropdown user={user} />
               ) : (
-                <div className="hidden items-center gap-1.5 sm:flex">
+                <div className="hidden items-center gap-1.5 lg:flex">
                   <Link
                     to="/login"
                     className={`rounded-full px-3 py-2 text-[13px] font-medium transition-colors ${
                       dark
                         ? "text-white/60 hover:text-white"
-                        : "text-ink-600 hover:text-ink-900"
+                        : "text-fg-soft hover:text-fg"
                     }`}
                   >
-                    Log in
+                    {t("nav.login")}
                   </Link>
 
                   <Link
                     to="/register"
-                    className={`group inline-flex items-center gap-1.5 rounded-full px-4 py-2.5 text-[13px] font-medium transition-all duration-300 hover:shadow-[0_10px_30px_-12px_rgba(13,18,16,0.7)] ${
+                    className={`group inline-flex items-center gap-1.5 rounded-full px-4 py-2.5 text-[13px] font-medium transition-all duration-300 ${
                       dark
-                        ? "bg-accent text-ink-950 hover:bg-accent-strong"
-                        : "bg-ink-900 text-white hover:bg-ink-800"
+                        ? "bg-accent text-accent-ink hover:bg-accent-strong"
+                        : "bg-strong text-on-strong hover:opacity-90"
                     }`}
                   >
-                    Join CoLab
+                    {t("nav.join")}
                     <ArrowUpRight
                       size={14}
                       className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
@@ -147,9 +199,9 @@ export default function Header({ theme = "light" }) {
             <button
               type="button"
               onClick={() => setMenuOpen((open) => !open)}
-              aria-label="Toggle menu"
+              aria-label={t("nav.menu")}
               className={`flex size-9 items-center justify-center rounded-xl border md:hidden ${
-                dark ? "border-white/15 text-white" : "border-line text-ink-700"
+                dark ? "border-white/15 text-white" : "border-line text-fg-soft"
               }`}
             >
               {menuOpen ? <X size={17} /> : <Menu size={17} />}
@@ -159,21 +211,26 @@ export default function Header({ theme = "light" }) {
       </div>
 
       <div
-        className={`overflow-hidden border-b border-line bg-white transition-all duration-300 md:hidden ${
-          menuOpen ? "max-h-72 opacity-100" : "max-h-0 opacity-0"
+        className={`overflow-hidden border-b border-line bg-surface transition-all duration-300 md:hidden ${
+          menuOpen ? "max-h-96 opacity-100" : "max-h-0 opacity-0"
         }`}
       >
         <div className="shell flex flex-col gap-1 py-3">
+          <div className="mb-2 flex items-center justify-between rounded-xl bg-canvas px-3 py-2 sm:hidden">
+            <span className="text-[11px] font-medium text-fg-muted">
+              {t("theme.toggle")} · {t("lang.switch")}
+            </span>
+            {controls}
+          </div>
+
           {navLinks.map((link) => (
             <NavLink
-              key={link.name}
+              key={link.path}
               to={link.path}
               onClick={() => setMenuOpen(false)}
               className={({ isActive }) =>
                 `rounded-xl px-3 py-2.5 text-sm ${
-                  isActive
-                    ? "bg-canvas font-medium text-ink-900"
-                    : "text-ink-500"
+                  isActive ? "bg-canvas font-medium text-fg" : "text-fg-muted"
                 }`
               }
             >
@@ -181,20 +238,20 @@ export default function Header({ theme = "light" }) {
             </NavLink>
           ))}
 
-          <div className="mt-1 flex gap-2 border-t border-line pt-3">
+          <div className="mt-1 flex gap-2 border-t border-line pt-3 lg:hidden">
             <Link
               to="/login"
               onClick={() => setMenuOpen(false)}
-              className="flex-1 rounded-xl border border-line py-2.5 text-center text-[13px] font-medium text-ink-700"
+              className="flex-1 rounded-xl border border-line py-2.5 text-center text-[13px] font-medium text-fg-soft"
             >
-              Log in
+              {t("nav.login")}
             </Link>
             <Link
               to="/register"
               onClick={() => setMenuOpen(false)}
-              className="flex-1 rounded-xl bg-ink-900 py-2.5 text-center text-[13px] font-medium text-white"
+              className="flex-1 rounded-xl bg-strong py-2.5 text-center text-[13px] font-medium text-on-strong"
             >
-              Join CoLab
+              {t("nav.join")}
             </Link>
           </div>
         </div>

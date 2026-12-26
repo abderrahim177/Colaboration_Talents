@@ -1,18 +1,20 @@
 import { ArrowRight, Sparkles, ShieldCheck } from "lucide-react";
 import { Link } from "react-router-dom";
 import { lazy, Suspense } from "react";
+import { useLang } from "../../lib/i18n";
 import FloatingTalent from "./FloatingTalent";
 import MoroccoVisual from "./MoroccoVisual";
 
 const CollabScene = lazy(() => import("./CollabScene"));
 
 const stats = [
-  { value: "5", label: "Disciplines" },
-  { value: "100%", label: "Direct contact" },
-  { value: "0", label: "Agency fees" },
+  { value: "5", label: "home.statDisciplines" },
+  { value: "100%", label: "home.statDirect" },
+  { value: "0", label: "home.statFees" },
 ];
 
 export default function HomeHero() {
+  const { t } = useLang();
   return (
     <section className="relative overflow-hidden bg-ink-950 text-white">
       <div className="pointer-events-none absolute inset-0 grid-lines opacity-70" />
@@ -27,24 +29,22 @@ export default function HomeHero() {
           <div className="rise-in inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/[0.05] px-3 py-1.5 backdrop-blur-sm">
             <Sparkles size={12} className="text-accent" />
             <span className="text-[11px] font-medium tracking-wide text-white/70">
-              A collaboration network for modern skills
+              {t("home.eyebrow")}
             </span>
           </div>
 
           <h1 className="mt-6 text-[38px] font-semibold leading-[1.04] tracking-[-0.035em] sm:text-[46px] lg:text-[50px]">
-            Build your next project
+            {t("home.titleA")}
             <br />
-            with Morocco&apos;s{" "}
+            {t("home.titleB")}{" "}
             <span className="relative inline-block">
-              <span className="relative z-10">top talent</span>
+              <span className="relative z-10">{t("home.titleC")}</span>
               <span className="absolute inset-x-0 bottom-[1px] -z-0 h-[8px] rounded-full bg-accent/75" />
             </span>
           </h1>
 
           <p className="mt-6 max-w-[460px] text-[14px] leading-7 text-white/55">
-            Designers, developers, editors and marketers who work the way you
-            do. Find the person your project is missing, talk to them directly,
-            and start building.
+            {t("home.lead")}
           </p>
 
           <div className="mt-8 flex flex-wrap items-center gap-3">
@@ -52,7 +52,7 @@ export default function HomeHero() {
               to="/freelancers"
               className="group inline-flex items-center gap-2 rounded-full bg-accent px-5 py-3 text-[13px] font-semibold text-ink-950 transition-all duration-300 hover:bg-accent-strong hover:shadow-[0_16px_40px_-16px_rgba(207,245,95,0.8)]"
             >
-              Explore talents
+              {t("home.explore")}
               <ArrowRight
                 size={15}
                 className="transition-transform duration-300 group-hover:translate-x-0.5"
@@ -63,7 +63,7 @@ export default function HomeHero() {
               to="/add-project"
               className="inline-flex items-center gap-2 rounded-full border border-white/15 px-5 py-3 text-[13px] font-medium text-white/80 transition-colors duration-300 hover:border-white/30 hover:text-white"
             >
-              Post a project
+              {t("home.post")}
             </Link>
           </div>
 
@@ -73,13 +73,13 @@ export default function HomeHero() {
                 <p className="text-[19px] font-semibold tracking-tight text-white">
                   {stat.value}
                 </p>
-                <p className="mt-0.5 text-[11px] text-white/40">{stat.label}</p>
+                <p className="mt-0.5 text-[11px] text-white/40">{t(stat.label)}</p>
               </div>
             ))}
 
             <div className="ml-auto hidden items-center gap-1.5 text-[11px] text-white/40 sm:flex">
               <ShieldCheck size={13} className="text-accent/80" />
-              Verified profiles
+              {t("home.verified")}
             </div>
           </div>
         </div>
@@ -133,15 +133,15 @@ export default function HomeHero() {
 
       <div className="relative border-t border-white/10">
         <div className="shell flex flex-wrap items-center gap-x-8 gap-y-3 py-4 text-[11px] text-white/35">
-          <span>Design</span>
+          <span>{t("categories.Design")}</span>
           <span className="size-1 rounded-full bg-white/20" />
-          <span>Programming</span>
+          <span>{t("categories.Programming")}</span>
           <span className="size-1 rounded-full bg-white/20" />
-          <span>Video &amp; Animation</span>
+          <span>{t("categories.Video & Animation")}</span>
           <span className="size-1 rounded-full bg-white/20" />
-          <span>Marketing</span>
+          <span>{t("categories.Marketing")}</span>
           <span className="size-1 rounded-full bg-white/20" />
-          <span>Copywriting</span>
+          <span>{t("categories.Copywriting")}</span>
           <span className="ml-auto hidden sm:block">
             Casablanca · Rabat · Marrakech · Azilal
           </span>
