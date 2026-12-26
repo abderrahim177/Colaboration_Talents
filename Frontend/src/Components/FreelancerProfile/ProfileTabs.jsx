@@ -39,7 +39,7 @@ export default function ProfileTabs() {
   };
 
   return (
-    <div className="sticky top-[76px] z-30 flex flex-wrap items-center gap-1 rounded-2xl border border-line bg-surface/85 p-1.5 backdrop-blur-xl">
+    <div className="no-scrollbar sticky top-[76px] z-30 flex items-center gap-1 overflow-x-auto rounded-2xl border border-line bg-surface/85 p-1.5 backdrop-blur-xl">
       {tabs.map((tab) => {
         const Icon = tab.icon;
         const isActive = active === tab.target;
@@ -48,7 +48,7 @@ export default function ProfileTabs() {
           <button
             key={tab.target}
             onClick={() => handleClick(tab.target)}
-            className={`flex items-center gap-2 rounded-xl px-3.5 py-2 text-[12px] font-medium transition-all duration-300 ${
+            className={`flex shrink-0 items-center gap-2 whitespace-nowrap rounded-xl px-3.5 py-2 text-[12px] font-medium transition-all duration-300 ${
               isActive
                 ? "bg-strong text-on-strong"
                 : "text-fg-muted hover:bg-canvas hover:text-fg"
