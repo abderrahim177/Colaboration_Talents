@@ -69,7 +69,8 @@ export default function FreelancerProfile() {
         );
       }
 
-      revealBatch(root.querySelectorAll('[data-m="stack"] > *'), {
+      // The cards inside each column, so they reveal as the page scrolls.
+      revealBatch(root.querySelectorAll('[data-m="stack"] > * > *'), {
         y: 32,
         stagger: 0.085,
       });
