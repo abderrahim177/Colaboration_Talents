@@ -14,16 +14,20 @@ export default function RegisterPage() {
     setLoading(true);
 
     try {
-      await api.post("/Register", data, {
+      const { data: payload } = await api.post("/Register", data, {
         headers: {
           Accept: "application/json",
           "Content-Type": "application/json",
         },
       });
 
+      sessionStorage.setItem("colab-verify-email", data.email);
+
       navigate("/verify-email", {
         state: {
           email: data.email,
+          verificationSent: payload?.verification_sent !== false,
+          resendAfter: payload?.resend_after ?? 60,
         },
       });
     } catch (err) {

@@ -1,16 +1,14 @@
 import { Link } from "react-router-dom";
 import { Check } from "lucide-react";
+import { useLang } from "../../lib/i18n";
 
-const points = [
-  "Profiles built around skills, not job titles",
-  "Direct contact, no agency in the middle",
-  "Made for the way Moroccan teams actually work",
-];
+export default function AuthShell({ children, controls = null }) {
+  const { t } = useLang();
+  const points = [t("auth.point1"), t("auth.point2"), t("auth.point3")];
 
-export default function AuthShell({ children }) {
   return (
-    <div className="grid min-h-screen bg-white lg:grid-cols-[1.05fr_1fr]">
-      <aside className="relative hidden overflow-hidden bg-ink-950 px-12 py-12 text-white lg:flex lg:flex-col lg:justify-between">
+    <div className="grid min-h-screen bg-page lg:grid-cols-[1.05fr_1fr]">
+      <aside className="relative hidden overflow-hidden border-transparent bg-ink-950 px-12 py-12 text-white lg:flex lg:flex-col lg:justify-between lg:border-e dark:lg:border-line">
         <div className="pointer-events-none absolute inset-0 grid-lines opacity-60" />
         <div className="pointer-events-none absolute -right-24 top-1/4 size-[420px] rounded-full bg-[radial-gradient(circle,rgba(207,245,95,0.18),transparent_65%)] blur-2xl" />
 
@@ -25,12 +23,11 @@ export default function AuthShell({ children }) {
 
         <div className="relative max-w-[400px]">
           <h2 className="text-[34px] font-semibold leading-[1.08] tracking-[-0.035em]">
-            The people your project is missing.
+            {t("auth.panelTitle")}
           </h2>
 
           <p className="mt-4 text-[13px] leading-7 text-white/55">
-            CoLab is where designers, developers, editors and marketers find
-            each other and start working.
+            {t("auth.panelBody")}
           </p>
 
           <ul className="mt-8 space-y-3">
@@ -52,7 +49,11 @@ export default function AuthShell({ children }) {
         </p>
       </aside>
 
-      <main className="flex items-center justify-center px-5 py-12 sm:px-10">
+      <main className="relative flex items-center justify-center px-5 py-12 sm:px-10">
+        {controls && (
+          <div className="absolute end-5 top-5 sm:end-8 sm:top-6">{controls}</div>
+        )}
+
         <div className="w-full max-w-[400px]">{children}</div>
       </main>
     </div>

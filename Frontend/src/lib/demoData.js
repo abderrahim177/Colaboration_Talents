@@ -346,10 +346,12 @@ export function demoResponse(config) {
     return ok(
       config,
       {
-        message: "User registered successfully",
+        message: "Account created. We sent a verification code to your email.",
         user: { ...demoUser, name: body.name || demoUser.name, email: body.email || demoUser.email },
-        access_token: "demo-token",
-        token_type: "Bearer",
+        requires_email_verification: true,
+        verification_sent: true,
+        resend_after: 60,
+        expires_in: 600,
       },
       201
     );
@@ -360,7 +362,12 @@ export function demoResponse(config) {
   }
 
   if (url.includes("/resend-verification-code")) {
-    return ok(config, { message: "A new verification code has been sent." });
+    return ok(config, {
+      message: "A new verification code is on its way to your inbox.",
+      code: "code_sent",
+      retry_after: 60,
+      expires_in: 600,
+    });
   }
 
   if (url.includes("/me")) return ok(config, { user: demoUser });

@@ -19,12 +19,28 @@ const api = axios.create({
 // screens still render. A real backend always wins - this never fires then.
 const baseAdapter = getAdapter(axios.defaults.adapter);
 
+// True on the published static preview, where there is no backend at all.
+const demoBuild = import.meta.env.VITE_DEMO === "true";
+let demoFallbackUsed = false;
+
+export function isDemoMode() {
+  return demoBuild || demoFallbackUsed;
+}
+
 api.defaults.adapter = async (config) => {
   try {
     return await baseAdapter(config);
   } catch (error) {
+    // A real answer from a backend always wins, errors included: a 4xx/5xx
+    // must reach the screen as an error, never as demo success. Only a request
+    // that never reached a server at all falls back to the bundled data.
+    if (error?.response) throw error;
+
     const demo = demoResponse(config);
-    if (demo) return demo;
+    if (demo) {
+      demoFallbackUsed = true;
+      return demo;
+    }
     throw error;
   }
 };

@@ -11,7 +11,7 @@ use App\Http\Controllers\FavouritController;
 
 Route::post('/verify-email', [EmailVerificationController::class, 'verify']);
 Route::post('/resend-verification-code', [EmailVerificationController::class, 'resend']);
-Route::post('Register', [AuthController::class, 'Register']);
+Route::post('Register', [AuthController::class, 'Register'])->middleware('throttle:10,1');
 Route::post('/login', [AuthController::class, 'Login']);
 
 Route::get('/getFreelancers', [AddProfileFreelancerController::class, 'index']);

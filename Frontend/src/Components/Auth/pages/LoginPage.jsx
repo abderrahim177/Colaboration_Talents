@@ -28,6 +28,22 @@ export default function LoginPage() {
     } catch (err) {
       console.error("Login Error:", err);
 
+      if (err.response?.data?.code === "email_unverified") {
+        const payload = err.response.data;
+
+        sessionStorage.setItem("colab-verify-email", payload.email);
+
+        navigate("/verify-email", {
+          state: {
+            email: payload.email,
+            verificationSent: payload.verification_sent !== false,
+            resendAfter: payload.resend_after ?? 60,
+          },
+        });
+
+        return;
+      }
+
       if (err.response?.data?.errors) {
         const validationErrors = Object.values(err.response.data.errors).flat();
 

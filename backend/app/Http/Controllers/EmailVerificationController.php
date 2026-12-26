@@ -2,129 +2,251 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\User;
+use App\Mail\VerificationCodeMail;
 use App\Models\EmailVerificationCode;
+use App\Models\User;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\RateLimiter;
 
 class EmailVerificationController extends Controller
 {
-    public function verify(Request $request)
+    /**
+     * Create a fresh code for the user and email it.
+     *
+     * Returns true when the mail was handed to the mailer. The code itself is
+     * never returned, logged or stored in clear text.
+     */
+    public function issue(User $user): bool
     {
-        $request->validate([
-            'email' => ['required', 'email'],
-            'code' => ['required', 'digits:6'],
+        if ($user->email_verified_at) {
+            return false;
+        }
+
+        $code = $this->generateCode();
+
+        EmailVerificationCode::updateOrCreate(
+            ['user_id' => $user->id],
+            [
+                'code_hash' => Hash::make($code),
+                'expires_at' => now()->addMinutes($this->setting('expiry_minutes')),
+                'attempts' => 0,
+                'last_sent_at' => now(),
+            ]
+        );
+
+        return $this->sendCode($user, $code);
+    }
+
+    /**
+     * POST /api/verify-email
+     */
+    public function verify(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'email' => ['required', 'email', 'max:255'],
+            'code' => ['required', 'digits:'.$this->setting('length')],
         ]);
 
-        // Find the user using the email entered during registration
-        $user = User::where('email', $request->email)->first();
+        $email = strtolower(trim($data['email']));
+        $throttleKey = 'verify-email:'.$email.'|'.$request->ip();
 
-        if (!$user) {
+        if (RateLimiter::tooManyAttempts($throttleKey, $this->setting('max_verifies_per_hour'))) {
+            return $this->tooManyRequests(
+                'rate_limited',
+                'Too many verification attempts. Please try again later.',
+                RateLimiter::availableIn($throttleKey)
+            );
+        }
+
+        RateLimiter::hit($throttleKey, 3600);
+
+        $user = User::where('email', $email)->first();
+
+        if (! $user) {
             return response()->json([
-                'message' => 'Invalid verification request.'
+                'message' => 'This verification request is not valid.',
+                'code' => 'verification_not_found',
             ], 404);
         }
 
         if ($user->email_verified_at) {
             return response()->json([
-                'message' => 'Email already verified.'
+                'message' => 'This email is already verified. You can sign in.',
+                'code' => 'email_already_verified',
+            ], 409);
+        }
+
+        $verification = EmailVerificationCode::where('user_id', $user->id)->first();
+
+        if (! $verification) {
+            return response()->json([
+                'message' => 'We have no active code for this email. Request a new code.',
+                'code' => 'code_expired',
             ], 422);
         }
 
-        $verification = EmailVerificationCode::where(
-            'user_id',
-            $user->id
-        )->first();
-
-        if (!$verification || $verification->expires_at->isPast()) {
+        if ($verification->expires_at->isPast()) {
             return response()->json([
-                'message' => 'Verification code expired. Please request a new code.'
+                'message' => 'This code has expired. Request a new code.',
+                'code' => 'code_expired',
             ], 422);
         }
 
-        if ($verification->attempts >= 5) {
-            return response()->json([
-                'message' => 'Too many attempts. Please request a new code.'
-            ], 429);
+        if ($verification->attempts >= $this->setting('max_attempts')) {
+            return $this->tooManyRequests(
+                'too_many_attempts',
+                'Too many wrong attempts on this code. Request a new code.',
+                $this->secondsUntil($verification->expires_at)
+            );
         }
 
-        if (!Hash::check($request->code, $verification->code_hash)) {
+        if (! Hash::check($data['code'], $verification->code_hash)) {
             $verification->increment('attempts');
+            $attemptsLeft = max(0, $this->setting('max_attempts') - $verification->attempts);
+
+            if ($attemptsLeft === 0) {
+                return $this->tooManyRequests(
+                    'too_many_attempts',
+                    'Too many wrong attempts on this code. Request a new code.',
+                    $this->secondsUntil($verification->expires_at)
+                );
+            }
 
             return response()->json([
-                'message' => 'The verification code is incorrect.'
+                'message' => 'That code is not correct. Check the email and try again.',
+                'code' => 'code_invalid',
+                'attempts_left' => $attemptsLeft,
             ], 422);
         }
 
-        $user->forceFill([
-            'email_verified_at' => now(),
-        ])->save();
+        $user->forceFill(['email_verified_at' => now()])->save();
 
+        // A code is single use: it is gone the moment it works.
         $verification->delete();
+
+        RateLimiter::clear($throttleKey);
 
         $token = $user->createToken('auth_token')->plainTextToken;
 
         return response()->json([
             'message' => 'Email verified successfully.',
             'access_token' => $token,
-            'user' => $user,
+            'token_type' => 'Bearer',
+            'user' => $user->fresh(),
         ], 200);
     }
 
-    public function resend(Request $request)
+    /**
+     * POST /api/resend-verification-code
+     */
+    public function resend(Request $request): JsonResponse
     {
-        $request->validate([
-            'email' => ['required', 'email'],
+        $data = $request->validate([
+            'email' => ['required', 'email', 'max:255'],
         ]);
 
-        // Get the email entered by the user
-        $user = User::where('email', $request->email)->first();
+        $email = strtolower(trim($data['email']));
+        $user = User::where('email', $email)->first();
 
-        if (!$user || $user->email_verified_at) {
+        if (! $user) {
             return response()->json([
-                'message' => 'Unable to resend verification code.'
-            ], 422);
+                'message' => 'We could not find an account waiting for this email.',
+                'code' => 'verification_not_found',
+            ], 404);
         }
 
-        $verification = EmailVerificationCode::where(
-            'user_id',
-            $user->id
-        )->first();
-
-        // Wait 60 seconds before sending another code
-        if (
-            $verification &&
-            $verification->created_at->gt(now()->subSeconds(60))
-        ) {
+        if ($user->email_verified_at) {
             return response()->json([
-                'message' => 'Please wait 60 seconds before requesting another code.'
-            ], 429);
+                'message' => 'This email is already verified. You can sign in.',
+                'code' => 'email_already_verified',
+            ], 409);
         }
 
-        // Generate a new 6-digit code
-        $code = (string) random_int(100000, 999999);
+        $cooldown = $this->setting('resend_cooldown_seconds');
+        $existing = EmailVerificationCode::where('user_id', $user->id)->first();
 
-        EmailVerificationCode::updateOrCreate(
-            ['user_id' => $user->id],
-            [
-                'code_hash' => Hash::make($code),
-                'expires_at' => now()->addMinutes(5),
-                'attempts' => 0,
-            ]
-        );
+        if ($existing && $existing->last_sent_at && $existing->last_sent_at->gt(now()->subSeconds($cooldown))) {
+            $wait = $cooldown - (int) $existing->last_sent_at->diffInSeconds(now());
 
-        // Send the code to THIS USER'S email
-        Mail::raw(
-            "Your CoLab verification code is: {$code}\n\nThis code expires in 5 minutes.",
-            function ($message) use ($user) {
-                $message->to($user->email)
-                    ->subject('CoLab Email Verification');
-            }
-        );
+            return $this->tooManyRequests(
+                'resend_cooldown',
+                'Please wait '.max(1, $wait).' seconds before requesting another code.',
+                max(1, $wait)
+            );
+        }
+
+        $limitKey = 'resend-verification:'.$email;
+
+        if (RateLimiter::tooManyAttempts($limitKey, $this->setting('max_resends_per_hour'))) {
+            return $this->tooManyRequests(
+                'rate_limited',
+                'Too many codes requested for this email. Please try again later.',
+                RateLimiter::availableIn($limitKey)
+            );
+        }
+
+        RateLimiter::hit($limitKey, 3600);
+
+        $sent = $this->issue($user);
 
         return response()->json([
-            'message' => 'A new verification code has been sent.'
-        ], 200);
+            'message' => $sent
+                ? 'A new verification code is on its way to your inbox.'
+                : 'We could not send the email right now. Please try again in a moment.',
+            'code' => $sent ? 'code_sent' : 'send_failed',
+            'retry_after' => $cooldown,
+            'expires_in' => $this->setting('expiry_minutes') * 60,
+        ], $sent ? 200 : 503);
+    }
+
+    private function sendCode(User $user, string $code): bool
+    {
+        try {
+            Mail::to($user->email)->send(
+                new VerificationCodeMail($user, $code, $this->setting('expiry_minutes'))
+            );
+
+            return true;
+        } catch (\Throwable $exception) {
+            // A mail server that is down must not swallow the registration:
+            // the account exists and the user can ask for a new code.
+            Log::error('Verification code email could not be sent.', [
+                'user_id' => $user->id,
+                'error' => $exception->getMessage(),
+            ]);
+
+            return false;
+        }
+    }
+
+    private function generateCode(): string
+    {
+        $length = $this->setting('length');
+        $max = (10 ** $length) - 1;
+
+        return str_pad((string) random_int(0, $max), $length, '0', STR_PAD_LEFT);
+    }
+
+    private function setting(string $key): int
+    {
+        return (int) config('email_verification.'.$key);
+    }
+
+    private function secondsUntil(\Illuminate\Support\Carbon $moment): int
+    {
+        return max(1, (int) now()->diffInSeconds($moment, false));
+    }
+
+    private function tooManyRequests(string $code, string $message, int $retryAfter): JsonResponse
+    {
+        return response()->json([
+            'message' => $message,
+            'code' => $code,
+            'retry_after' => max(1, $retryAfter),
+        ], 429);
     }
 }
